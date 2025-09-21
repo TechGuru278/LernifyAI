@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biology Adventure - Interactive Learning Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #2E8B57 0%, #228B22 30%, #32CD32 70%, #90EE90 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '🧬';
+            position: absolute;
+            left: 10%;
+            top: 0;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .header::after {
+            content: '🦋';
+            position: absolute;
+            right: 10%;
+            top: 0;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500, #FF6347);
+            width: 0%;
+            transition: width 0.8s ease;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .subject-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .subject-btn {
+            padding: 20px 40px;
+            background: linear-gradient(45deg, #20B2AA, #48D1CC);
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .subject-btn:hover::before {
+            left: 100%;
+        }
+
+        .subject-btn:hover {
+            background: linear-gradient(45deg, #4682B4, #5F9EA0);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .subject-btn.active {
+            background: linear-gradient(45deg, #FF6347, #FF4500);
+            border-color: #FFD700;
+            transform: scale(1.1);
+        }
+
+        .subject-btn.completed {
+            background: linear-gradient(45deg, #32CD32, #228B22);
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(50, 205, 50, 0.6);
+        }
+
+        .game-area {
+            background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .subject-section {
+            display: none;
+        }
+
+        .subject-section.active {
+            display: block;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subject-title {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s ease;
+        }
+
+        .game-card:hover::before {
+            transform: scale(1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            border-color: #FFD700;
+        }
+
+        .game-card.completed {
+            background: linear-gradient(135deg, rgba(50,205,50,0.3), rgba(34,139,34,0.2));
+            border-color: #32CD32;
+            box-shadow: 0 5px 20px rgba(50, 205, 50, 0.4);
+        }
+
+        .game-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .game-card p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .game-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        canvas {
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 15px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 107, 0.5);
+        }
+
+        .control-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .control-btn.success {
+            background: linear-gradient(45deg, #32CD32, #66BB6A);
+            box-shadow: 0 5px 15px rgba(50, 205, 50, 0.4);
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .score-card h3 {
+            color: #FFD700;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        .score-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .completion-message {
+            background: linear-gradient(45deg, #32CD32, #66BB6A);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            display: none;
+            animation: celebrate 0.6s ease-in-out;
+            box-shadow: 0 10px 30px rgba(50, 205, 50, 0.4);
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8) rotate(-5deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .final-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(50, 205, 50, 0.95), rgba(34, 139, 34, 0.95));
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: confetti 1s ease-in-out;
+        }
+
+        @keyframes confetti {
+            0% { 
+                background: linear-gradient(45deg, rgba(50, 205, 50, 0), rgba(34, 139, 34, 0));
+                transform: scale(0);
+            }
+            100% { 
+                background: linear-gradient(45deg, rgba(50, 205, 50, 0.95), rgba(34, 139, 34, 0.95));
+                transform: scale(1);
+            }
+        }
+
+        .celebration-content {
+            text-align: center;
+            background: white;
+            color: #333;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            max-width: 600px;
+            margin: 20px;
+        }
+
+        .celebration-content h2 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #32CD32;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .particles {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: particle 3s linear infinite;
+        }
+
+        @keyframes particle {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            
+            .subject-navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .subject-btn {
+                width: 90%;
+                max-width: 350px;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 500px;
+                height: auto;
+            }
+
+            .controls {
+                gap: 15px;
+            }
+
+            .control-btn {
+                padding: 12px 25px;
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Biology Adventure</h1>
+            <p>Explore the Wonders of Life Sciences</p>
+        </div>
+
+        <div class="progress-container">
+            <h3>Learning Progress</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">0/10 Games Completed</p>
+        </div>
+
+        <div class="subject-navigation">
+            <button class="subject-btn active" onclick="showSubject('anatomy')">
+                🫀 Anatomy<br><small>Human Body</small>
+            </button>
+            <button class="subject-btn" onclick="showSubject('zoology')">
+                🦁 Zoology<br><small>Animal Kingdom</small>
+            </button>
+        </div>
+
+        <div class="game-area">
+            <!-- Anatomy Section -->
+            <div class="subject-section active" id="anatomy">
+                <h2 class="subject-title">Human Anatomy</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('body-systems')">
+                        <div class="game-icon">🫁</div>
+                        <h3>Body Systems</h3>
+                        <p>Learn about respiratory, circulatory, digestive, and nervous systems</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('organ-placement')">
+                        <div class="game-icon">🫀</div>
+                        <h3>Organ Placement</h3>
+                        <p>Drag and drop organs to their correct locations in the body</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('bone-identification')">
+                        <div class="game-icon">🦴</div>
+                        <h3>Bone Identification</h3>
+                        <p>Click on bones to identify and learn about the skeletal system</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('heart-function')">
+                        <div class="game-icon">❤️</div>
+                        <h3>Heart Function</h3>
+                        <p>Interactive simulation of heart pumping and blood circulation</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('cell-structure')">
+                        <div class="game-icon">🧬</div>
+                        <h3>Cell Structure</h3>
+                        <p>Explore organelles and their functions in plant and animal cells</p>
+                    </div>
+                </div>
+
+                <!-- Game Canvas and Controls -->
+                <div id="anatomyGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="anatomyCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="anatomyBtn1" onclick="anatomyAction1()">Action 1</button>
+                        <button class="control-btn" id="anatomyBtn2" onclick="anatomyAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetAnatomyGame()">Reset</button>
+                        <button class="control-btn" onclick="backToAnatomyMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="anatomyScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="anatomyLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="anatomyTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="anatomyInfo">Select a game to start learning!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="anatomyCompletion">
+                        <h3>🎉 Fantastic! You've mastered this anatomy topic!</h3>
+                        <p>Your understanding of the human body is growing stronger!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Zoology Section -->
+            <div class="subject-section" id="zoology">
+                <h2 class="subject-title">Animal Kingdom</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('animal-classification')">
+                        <div class="game-icon">🦎</div>
+                        <h3>Animal Classification</h3>
+                        <p>Sort animals into mammals, reptiles, birds, fish, and amphibians</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('habitat-matching')">
+                        <div class="game-icon">🏔️</div>
+                        <h3>Habitat Matching</h3>
+                        <p>Match animals to their natural habitats and ecosystems</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('life-cycles')">
+                        <div class="game-icon">🐛</div>
+                        <h3>Life Cycles</h3>
+                        <p>Arrange life cycle stages of butterflies, frogs, and other animals</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('food-web')">
+                        <div class="game-icon">🌿</div>
+                        <h3>Food Web Builder</h3>
+                        <p>Create food chains and understand predator-prey relationships</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('adaptations')">
+                        <div class="game-icon">🦅</div>
+                        <h3>Animal Adaptations</h3>
+                        <p>Match animal features to their survival advantages</p>
+                    </div>
+                </div>
+
+                <!-- Game Canvas and Controls -->
+                <div id="zoologyGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="zoologyCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="zoologyBtn1" onclick="zoologyAction1()">Action 1</button>
+                        <button class="control-btn" id="zoologyBtn2" onclick="zoologyAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetZoologyGame()">Reset</button>
+                        <button class="control-btn" onclick="backToZoologyMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="zoologyScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="zoologyLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="zoologyTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="zoologyInfo">Select a game to start exploring!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="zoologyCompletion">
+                        <h3>🎉 Outstanding! You've conquered this zoology challenge!</h3>
+                        <p>Your knowledge of the animal kingdom is expanding!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-celebration" id="finalCelebration">
+        <div class="celebration-content">
+            <h2>🎓 Master Biologist! 🎓</h2>
+            <h3>You've completed all biology adventures!</h3>
+            <p>Your understanding of anatomy and zoology is now comprehensive. You're ready to explore even deeper into the fascinating world of biology!</p>
+            <button class="control-btn" onclick="hideFinalCelebration()">Continue Exploring</button>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context for sound effects
+        let audioContext;
+        let completedGames = new Set();
+        let currentGame = '';
+        let currentSubject = 'anatomy';
+        let gameScore = 0;
+        let gameLevel = 1;
+        let gameTime = 0;
+        let gameTimer = null;
+
+        // Game data
+        const gameData = {
+            anatomy: {
+                'body-systems': {
+                    name: 'Body Systems',
+                    systems: ['Respiratory', 'Circulatory', 'Digestive', 'Nervous', 'Skeletal', 'Muscular'],
+                    colors: ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD']
+                },
+                'organ-placement': {
+                    name: 'Organ Placement',
+                    organs: [
+                        {name: 'Heart', x: 320, y: 150, size: 30, color: '#FF4757'},
+                        {name: 'Lungs', x: 280, y: 120, size: 25, color: '#FF6B6B'},
+                        {name: 'Liver', x: 360, y: 180, size: 35, color: '#8B4513'},
+                        {name: 'Stomach', x: 300, y: 200, size: 28, color: '#FFD700'},
+                        {name: 'Kidneys', x: 340, y: 220, size: 20, color: '#CD853F'}
+                    ]
+                },
+                'bone-identification': {
+                    name: 'Bone Identification',
+                    bones: [
+                        {name: 'Skull', x: 350, y: 80, size: 40, color: '#F5F5DC'},
+                        {name: 'Ribs', x: 350, y: 160, size: 35, color: '#F5F5DC'},
+                        {name: 'Spine', x: 350, y: 200, size: 30, color: '#F5F5DC'},
+                        {name: 'Femur', x: 330, y: 280, size: 25, color: '#F5F5DC'},
+                        {name: 'Tibia', x: 330, y: 320, size: 20, color: '#F5F5DC'}
+                    ]
+                },
+                'heart-function': {
+                    name: 'Heart Function',
+                    chambers: ['Right Atrium', 'Left Atrium', 'Right Ventricle', 'Left Ventricle'],
+                    bloodFlow: true
+                },
+                'cell-structure': {
+                    name: 'Cell Structure',
+                    organelles: [
+                        {name: 'Nucleus', x: 350, y: 200, size: 30, color: '#4A90E2'},
+                        {name: 'Mitochondria', x: 300, y: 170, size: 15, color: '#F39C12'},
+                        {name: 'Ribosomes', x: 380, y: 160, size: 8, color: '#E74C3C'},
+                        {name: 'Endoplasmic Reticulum', x: 320, y: 240, size: 20, color: '#9B59B6'},
+                        {name: 'Golgi Apparatus', x: 390, y: 210, size: 18, color: '#1ABC9C'}
+                    ]
+                }
+            },
+            zoology: {
+                'animal-classification': {
+                    name: 'Animal Classification',
+                    categories: ['Mammals', 'Birds', 'Reptiles', 'Fish', 'Amphibians'],
+                    animals: [
+                        {name: 'Lion', category: 'Mammals', color: '#FFD700'},
+                        {name: 'Eagle', category: 'Birds', color: '#8B4513'},
+                        {name: 'Snake', category: 'Reptiles', color: '#228B22'},
+                        {name: 'Shark', category: 'Fish', color: '#4682B4'},
+                        {name: 'Frog', category: 'Amphibians', color: '#32CD32'}
+                    ]
+                },
+                'habitat-matching': {
+                    name: 'Habitat Matching',
+                    habitats: ['Forest', 'Ocean', 'Desert', 'Arctic', 'Grassland'],
+                    animals: [
+                        {name: 'Bear', habitat: 'Forest', color: '#8B4513'},
+                        {name: 'Whale', habitat: 'Ocean', color: '#4682B4'},
+                        {name: 'Camel', habitat: 'Desert', color: '#DEB887'},
+                        {name: 'Penguin', habitat: 'Arctic', color: '#2F4F4F'},
+                        {name: 'Zebra', habitat: 'Grassland', color: '#696969'}
+                    ]
+                },
+                'life-cycles': {
+                    name: 'Life Cycles',
+                    cycles: {
+                        butterfly: ['Egg', 'Larva', 'Pupa', 'Adult'],
+                        frog: ['Egg', 'Tadpole', 'Froglet', 'Adult']
+                    }
+                },
+                'food-web': {
+                    name: 'Food Web Builder',
+                    organisms: [
+                        {name: 'Grass', level: 'Producer', color: '#32CD32'},
+                        {name: 'Rabbit', level: 'Primary Consumer', color: '#DEB887'},
+                        {name: 'Fox', level: 'Secondary Consumer', color: '#CD853F'},
+                        {name: 'Eagle', level: 'Tertiary Consumer', color: '#8B4513'}
+                    ]
+                },
+                'adaptations': {
+                    name: 'Animal Adaptations',
+                    adaptations: [
+                        {animal: 'Giraffe', feature: 'Long Neck', advantage: 'Reach high leaves'},
+                        {animal: 'Polar Bear', feature: 'Thick Fur', advantage: 'Stay warm in cold'},
+                        {animal: 'Chameleon', feature: 'Color Change', advantage: 'Camouflage from predators'},
+                        {animal: 'Elephant', feature: 'Large Ears', advantage: 'Cool body temperature'},
+                        {animal: 'Dolphin', feature: 'Echolocation', advantage: 'Navigate underwater'}
+                    ]
+                }
+            }
+        };
+
+        // Initialize audio
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Play clap sound
+        function playClap() {
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.15);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.25);
+        }
+
+        // Play success sound
+        function playSuccess() {
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Success melody
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            let time = audioContext.currentTime;
+            
+            notes.forEach((freq, index) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.2, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+                
+                osc.start(time);
+                osc.stop(time + 0.3);
+                
+                time += 0.15;
+            });
+        }
+
+        // Navigation functions
+        function showSubject(subject) {
+            // Hide all subject sections
+            document.querySelectorAll('.subject-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected subject section
+            document.getElementById(subject).classList.add('active');
+            
+            // Add active class to selected button
+            const buttons = document.querySelectorAll('.subject-btn');
+            if (subject === 'anatomy') {
+                buttons[0].classList.add('active');
+            } else {
+                buttons[1].classList.add('active');
+            }
+            
+            currentSubject = subject;
+            hideGameAreas();
+        }
+
+        function hideGameAreas() {
+            document.getElementById('anatomyGameArea').style.display = 'none';
+            document.getElementById('zoologyGameArea').style.display = 'none';
+        }
+
+        function startGame(gameId) {
+            currentGame = gameId;
+            hideGameAreas();
+            
+            if (currentSubject === 'anatomy') {
+                document.getElementById('anatomyGameArea').style.display = 'block';
+                initAnatomyGame(gameId);
+            } else {
+                document.getElementById('zoologyGameArea').style.display = 'block';
+                initZoologyGame(gameId);
+            }
+            
+            startGameTimer();
+        }
+
+        function startGameTimer() {
+            gameTime = 0;
+            if (gameTimer) clearInterval(gameTimer);
+            
+            gameTimer = setInterval(() => {
+                gameTime++;
+                const minutes = Math.floor(gameTime / 60);
+                const seconds = gameTime % 60;
+                const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (currentSubject === 'anatomy') {
+                    document.getElementById('anatomyTime').textContent = timeStr;
+                } else {
+                    document.getElementById('zoologyTime').textContent = timeStr;
+                }
+            }, 1000);
+        }
+
+        function stopGameTimer() {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+        }
+
+        // Anatomy game functions
+        function initAnatomyGame(gameId) {
+            const canvas = document.getElementById('anatomyCanvas');
+            const ctx = canvas.getContext('2d');
+            const data = gameData.anatomy[gameId];
+            
+            gameScore = 0;
+            gameLevel = 1;
+            
+            document.getElementById('anatomyScore').textContent = gameScore;
+            document.getElementById('anatomyLevel').textContent = gameLevel;
+            document.getElementById('anatomyInfo').textContent = `Playing: ${data.name}`;
+            
+            // Set button labels based on game
+            const btn1 = document.getElementById('anatomyBtn1');
+            const btn2 = document.getElementById('anatomyBtn2');
+            
+            switch(gameId) {
+                case 'body-systems':
+                    btn1.textContent = 'Identify System';
+                    btn2.textContent = 'Next System';
+                    drawBodySystems(ctx, data);
+                    break;
+                case 'organ-placement':
+                    btn1.textContent = 'Place Organ';
+                    btn2.textContent = 'Check Placement';
+                    drawOrganPlacement(ctx, data);
+                    break;
+                case 'bone-identification':
+                    btn1.textContent = 'Identify Bone';
+                    btn2.textContent = 'Next Bone';
+                    drawBoneIdentification(ctx, data);
+                    break;
+                case 'heart-function':
+                    btn1.textContent = 'Pump Heart';
+                    btn2.textContent = 'Show Flow';
+                    drawHeartFunction(ctx, data);
+                    break;
+                case 'cell-structure':
+                    btn1.textContent = 'Identify Part';
+                    btn2.textContent = 'Next Part';
+                    drawCellStructure(ctx, data);
+                    break;
+            }
+        }
+
+        function drawBodySystems(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw human silhouette
+            ctx.fillStyle = 'rgba(255,255,255,0.3)';
+            ctx.fillRect(300, 50, 100, 300);
+            
+            // Draw systems
+            data.systems.forEach((system, index) => {
+                ctx.fillStyle = data.colors[index];
+                const x = 50 + (index % 3) * 200;
+                const y = 100 + Math.floor(index / 3) * 150;
+                
+                ctx.fillRect(x, y, 150, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(system, x + 75, y + 45);
+            });
+        }
+
+        function drawOrganPlacement(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw body outline
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(350, 200, 80, 150, 0, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Draw organs
+            data.organs.forEach(organ => {
+                ctx.fillStyle = organ.color;
+                ctx.beginPath();
+                ctx.arc(organ.x, organ.y, organ.size, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(organ.name, organ.x, organ.y - organ.size - 5);
+            });
+        }
+
+        function drawBoneIdentification(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw skeleton
+            data.bones.forEach(bone => {
+                ctx.fillStyle = bone.color;
+                ctx.fillRect(bone.x - bone.size/2, bone.y - bone.size/2, bone.size, bone.size);
+                
+                ctx.fillStyle = 'black';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(bone.name, bone.x, bone.y + bone.size/2 + 15);
+            });
+        }
+
+        function drawHeartFunction(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw heart
+            ctx.fillStyle = '#FF4757';
+            ctx.beginPath();
+            ctx.arc(320, 180, 40, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(380, 180, 40, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Heart shape bottom
+            ctx.beginPath();
+            ctx.moveTo(350, 240);
+            ctx.lineTo(290, 200);
+            ctx.lineTo(410, 200);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Draw chambers labels
+            ctx.fillStyle = 'white';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            data.chambers.forEach((chamber, index) => {
+                const x = 200 + (index % 2) * 300;
+                const y = 100 + Math.floor(index / 2) * 50;
+                ctx.fillText(chamber, x, y);
+            });
+        }
+
+        function drawCellStructure(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw cell membrane
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(350, 200, 150, 100, 0, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Draw organelles
+            data.organelles.forEach(organelle => {
+                ctx.fillStyle = organelle.color;
+                ctx.beginPath();
+                ctx.arc(organelle.x, organelle.y, organelle.size, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(organelle.name, organelle.x, organelle.y - organelle.size - 8);
+            });
+        }
+
+        // Zoology game functions
+        function initZoologyGame(gameId) {
+            const canvas = document.getElementById('zoologyCanvas');
+            const ctx = canvas.getContext('2d');
+            const data = gameData.zoology[gameId];
+            
+            gameScore = 0;
+            gameLevel = 1;
+            
+            document.getElementById('zoologyScore').textContent = gameScore;
+            document.getElementById('zoologyLevel').textContent = gameLevel;
+            document.getElementById('zoologyInfo').textContent = `Playing: ${data.name}`;
+            
+            // Set button labels based on game
+            const btn1 = document.getElementById('zoologyBtn1');
+            const btn2 = document.getElementById('zoologyBtn2');
+            
+            switch(gameId) {
+                case 'animal-classification':
+                    btn1.textContent = 'Classify Animal';
+                    btn2.textContent = 'Next Animal';
+                    drawAnimalClassification(ctx, data);
+                    break;
+                case 'habitat-matching':
+                    btn1.textContent = 'Match Habitat';
+                    btn2.textContent = 'Next Match';
+                    drawHabitatMatching(ctx, data);
+                    break;
+                case 'life-cycles':
+                    btn1.textContent = 'Order Stages';
+                    btn2.textContent = 'Next Cycle';
+                    drawLifeCycles(ctx, data);
+                    break;
+                case 'food-web':
+                    btn1.textContent = 'Build Chain';
+                    btn2.textContent = 'Add Organism';
+                    drawFoodWeb(ctx, data);
+                    break;
+                case 'adaptations':
+                    btn1.textContent = 'Match Feature';
+                    btn2.textContent = 'Next Animal';
+                    drawAdaptations(ctx, data);
+                    break;
+            }
+        }
+
+        function drawAnimalClassification(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw categories
+            data.categories.forEach((category, index) => {
+                const x = 50 + (index % 3) * 200;
+                const y = 50 + Math.floor(index / 3) * 100;
+                
+                ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                ctx.fillRect(x, y, 150, 80);
+                ctx.fillStyle = 'white';
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(category, x + 75, y + 45);
+            });
+            
+            // Draw animals
+            data.animals.forEach((animal, index) => {
+                ctx.fillStyle = animal.color;
+                const x = 100 + index * 120;
+                const y = 250;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(animal.name, x, y + 40);
+            });
+        }
+
+        function drawHabitatMatching(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw habitats
+            data.habitats.forEach((habitat, index) => {
+                const x = 50;
+                const y = 50 + index * 60;
+                
+                ctx.fillStyle = 'rgba(255,255,255,0.2)';
+                ctx.fillRect(x, y, 150, 40);
+                ctx.fillStyle = 'white';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(habitat, x + 75, y + 25);
+            });
+            
+            // Draw animals
+            data.animals.forEach((animal, index) => {
+                ctx.fillStyle = animal.color;
+                const x = 400 + (index % 3) * 80;
+                const y = 80 + Math.floor(index / 3) * 80;
+                
+                ctx.beginPath();
+                ctx.arc(x, y, 20, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '10px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(animal.name, x, y + 30);
+            });
+        }
+
+        function drawLifeCycles(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw butterfly life cycle
+            const stages = data.cycles.butterfly;
+            stages.forEach((stage, index) => {
+                const angle = (index / stages.length) * 2 * Math.PI;
+                const x = 350 + Math.cos(angle) * 100;
+                const y = 150 + Math.sin(angle) * 80;
+                
+                ctx.fillStyle = ['#FFD700', '#32CD32', '#8B4513', '#FF69B4'][index];
+                ctx.beginPath();
+                ctx.arc(x, y, 25, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(stage, x, y - 35);
+            });
+            
+            // Draw arrows
+            ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+            ctx.lineWidth = 2;
+            stages.forEach((stage, index) => {
+                const angle1 = (index / stages.length) * 2 * Math.PI;
+                const angle2 = ((index + 1) / stages.length) * 2 * Math.PI;
+                const x1 = 350 + Math.cos(angle1) * 75;
+                const y1 = 150 + Math.sin(angle1) * 60;
+                const x2 = 350 + Math.cos(angle2) * 75;
+                const y2 = 150 + Math.sin(angle2) * 60;
+                
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            });
+        }
+
+        function drawFoodWeb(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            // Draw organisms in levels
+            data.organisms.forEach((organism, index) => {
+                const x = 100 + index * 150;
+                const y = 300 - index * 60;
+                
+                ctx.fillStyle = organism.color;
+                ctx.fillRect(x - 30, y - 20, 60, 40);
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(organism.name, x, y + 3);
+                ctx.fillText(organism.level, x, y + 50);
+                
+                // Draw arrows between levels
+                if (index > 0) {
+                    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(x - 50, y);
+                    ctx.lineTo(x - 30, y);
+                    ctx.stroke();
+                    
+                    // Arrow head
+                    ctx.beginPath();
+                    ctx.moveTo(x - 30, y);
+                    ctx.lineTo(x - 40, y - 5);
+                    ctx.moveTo(x - 30, y);
+                    ctx.lineTo(x - 40, y + 5);
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function drawAdaptations(ctx, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            
+            data.adaptations.forEach((adaptation, index) => {
+                const x = 50 + (index % 3) * 200;
+                const y = 50 + Math.floor(index / 3) * 120;
+                
+                // Animal box
+                ctx.fillStyle = 'rgba(255,215,0,0.3)';
+                ctx.fillRect(x, y, 180, 35);
+                ctx.fillStyle = 'white';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(adaptation.animal, x + 90, y + 22);
+                
+                // Feature box
+                ctx.fillStyle = 'rgba(255,107,107,0.3)';
+                ctx.fillRect(x, y + 40, 180, 25);
+                ctx.font = '12px Arial';
+                ctx.fillText(adaptation.feature, x + 90, y + 55);
+                
+                // Advantage box
+                ctx.fillStyle = 'rgba(76,175,80,0.3)';
+                ctx.fillRect(x, y + 70, 180, 25);
+                ctx.font = '10px Arial';
+                ctx.fillText(adaptation.advantage, x + 90, y + 85);
+            });
+        }
+
+        // Game state variables
+        let draggedItem = null;
+        let gameState = {};
+        let clickTarget = null;
+        let currentQuestionIndex = 0;
+
+        // Canvas event handling
+        function setupCanvasEvents(canvas, isAnatomy = true) {
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.addEventListener('mousedown', (e) => {
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                handleCanvasClick(x, y, isAnatomy);
+            });
+            
+            canvas.addEventListener('mousemove', (e) => {
+                if (draggedItem) {
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    handleCanvasDrag(x, y, isAnatomy);
+                }
+            });
+            
+            canvas.addEventListener('mouseup', (e) => {
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                handleCanvasRelease(x, y, isAnatomy);
+            });
+        }
+
+        function handleCanvasClick(x, y, isAnatomy) {
+            const canvas = isAnatomy ? document.getElementById('anatomyCanvas') : document.getElementById('zoologyCanvas');
+            const gameId = currentGame;
+            
+            if (!gameId) return;
+            
+            switch(gameId) {
+                case 'organ-placement':
+                    handleOrganClick(x, y);
+                    break;
+                case 'bone-identification':
+                    handleBoneClick(x, y);
+                    break;
+                case 'cell-structure':
+                    handleCellClick(x, y);
+                    break;
+                case 'animal-classification':
+                    handleAnimalClick(x, y);
+                    break;
+                case 'habitat-matching':
+                    handleHabitatClick(x, y);
+                    break;
+                case 'life-cycles':
+                    handleLifeCycleClick(x, y);
+                    break;
+                case 'food-web':
+                    handleFoodWebClick(x, y);
+                    break;
+                case 'adaptations':
+                    handleAdaptationClick(x, y);
+                    break;
+            }
+        }
+
+        function handleCanvasDrag(x, y, isAnatomy) {
+            if (draggedItem) {
+                draggedItem.x = x;
+                draggedItem.y = y;
+                redrawGame();
+            }
+        }
+
+        function handleCanvasRelease(x, y, isAnatomy) {
+            if (draggedItem && currentGame === 'organ-placement') {
+                checkOrganPlacement(x, y);
+            } else if (draggedItem && currentGame === 'habitat-matching') {
+                checkHabitatMatch(x, y);
+            }
+            draggedItem = null;
+        }
+
+        // Anatomy game mechanics
+        function handleOrganClick(x, y) {
+            const data = gameData.anatomy['organ-placement'];
+            data.organs.forEach((organ, index) => {
+                const distance = Math.sqrt((x - organ.x) ** 2 + (y - organ.y) ** 2);
+                if (distance <= organ.size) {
+                    draggedItem = { ...organ, index: index };
+                }
+            });
+        }
+
+        function checkOrganPlacement(x, y) {
+            // Check if organ is placed correctly (simplified - within body outline)
+            if (x > 270 && x < 430 && y > 50 && y < 350) {
+                gameScore += 20;
+                playClap();
+                updateScore();
+                
+                if (gameScore >= 100) {
+                    completeGame();
+                }
+            }
+        }
+
+        function handleBoneClick(x, y) {
+            const data = gameData.anatomy['bone-identification'];
+            data.bones.forEach((bone, index) => {
+                if (x >= bone.x - bone.size/2 && x <= bone.x + bone.size/2 &&
+                    y >= bone.y - bone.size/2 && y <= bone.y + bone.size/2) {
+                    gameScore += 10;
+                    playClap();
+                    updateScore();
+                    
+                    // Visual feedback
+                    showBoneInfo(bone.name);
+                    
+                    if (gameScore >= 50) {
+                        completeGame();
+                    }
+                }
+            });
+        }
+
+        function handleCellClick(x, y) {
+            const data = gameData.anatomy['cell-structure'];
+            data.organelles.forEach((organelle, index) => {
+                const distance = Math.sqrt((x - organelle.x) ** 2 + (y - organelle.y) ** 2);
+                if (distance <= organelle.size) {
+                    gameScore += 10;
+                    playClap();
+                    updateScore();
+                    
+                    showOrganelleInfo(organelle.name);
+                    
+                    if (gameScore >= 50) {
+                        completeGame();
+                    }
+                }
+            });
+        }
+
+        // Zoology game mechanics
+        function handleAnimalClick(x, y) {
+            const data = gameData.zoology['animal-classification'];
+            data.animals.forEach((animal, index) => {
+                const animalX = 100 + index * 120;
+                const animalY = 250;
+                const distance = Math.sqrt((x - animalX) ** 2 + (y - animalY) ** 2);
+                
+                if (distance <= 25) {
+                    draggedItem = { ...animal, x: animalX, y: animalY, index: index };
+                }
+            });
+        }
+
+        function handleHabitatClick(x, y) {
+            const data = gameData.zoology['habitat-matching'];
+            data.animals.forEach((animal, index) => {
+                const animalX = 400 + (index % 3) * 80;
+                const animalY = 80 + Math.floor(index / 3) * 80;
+                const distance = Math.sqrt((x - animalX) ** 2 + (y - animalY) ** 2);
+                
+                if (distance <= 20) {
+                    draggedItem = { ...animal, x: animalX, y: animalY, index: index };
+                }
+            });
+        }
+
+        function checkHabitatMatch(x, y) {
+            if (!draggedItem) return;
+            
+            const data = gameData.zoology['habitat-matching'];
+            data.habitats.forEach((habitat, index) => {
+                const habitatY = 50 + index * 60;
+                if (x >= 50 && x <= 200 && y >= habitatY && y <= habitatY + 40) {
+                    if (habitat === draggedItem.habitat) {
+                        gameScore += 20;
+                        playClap();
+                        updateScore();
+                        
+                        if (gameScore >= 100) {
+                            completeGame();
+                        }
+                    }
+                }
+            });
+        }
+
+        function handleLifeCycleClick(x, y) {
+            const stages = gameData.zoology['life-cycles'].cycles.butterfly;
+            stages.forEach((stage, index) => {
+                const angle = (index / stages.length) * 2 * Math.PI;
+                const stageX = 350 + Math.cos(angle) * 100;
+                const stageY = 150 + Math.sin(angle) * 80;
+                const distance = Math.sqrt((x - stageX) ** 2 + (y - stageY) ** 2);
+                
+                if (distance <= 25) {
+                    if (index === currentQuestionIndex) {
+                        gameScore += 10;
+                        playClap();
+                        updateScore();
+                        currentQuestionIndex = (currentQuestionIndex + 1) % stages.length;
+                        
+                        if (gameScore >= 40) {
+                            completeGame();
+                        }
+                    }
+                }
+            });
+        }
+
+        function handleFoodWebClick(x, y) {
+            const data = gameData.zoology['food-web'];
+            data.organisms.forEach((organism, index) => {
+                const orgX = 100 + index * 150;
+                const orgY = 300 - index * 60;
+                
+                if (x >= orgX - 30 && x <= orgX + 30 && y >= orgY - 20 && y <= orgY + 20) {
+                    gameScore += 10;
+                    playClap();
+                    updateScore();
+                    
+                    if (gameScore >= 40) {
+                        completeGame();
+                    }
+                }
+            });
+        }
+
+        function handleAdaptationClick(x, y) {
+            const data = gameData.zoology['adaptations'];
+            data.adaptations.forEach((adaptation, index) => {
+                const cardX = 50 + (index % 3) * 200;
+                const cardY = 50 + Math.floor(index / 3) * 120;
+                
+                if (x >= cardX && x <= cardX + 180 && y >= cardY && y <= cardY + 95) {
+                    gameScore += 10;
+                    playClap();
+                    updateScore();
+                    
+                    showAdaptationInfo(adaptation);
+                    
+                    if (gameScore >= 50) {
+                        completeGame();
+                    }
+                }
+            });
+        }
+
+        // Helper functions
+        function updateScore() {
+            if (currentSubject === 'anatomy') {
+                document.getElementById('anatomyScore').textContent = gameScore;
+            } else {
+                document.getElementById('zoologyScore').textContent = gameScore;
+            }
+        }
+
+        function redrawGame() {
+            if (currentGame && currentSubject === 'anatomy') {
+                initAnatomyGame(currentGame);
+            } else if (currentGame && currentSubject === 'zoology') {
+                initZoologyGame(currentGame);
+            }
+        }
+
+        function showBoneInfo(boneName) {
+            const infoPanel = document.getElementById('anatomyInfo');
+            infoPanel.textContent = `Great! You identified the ${boneName}. Click another bone to continue!`;
+        }
+
+        function showOrganelleInfo(organelleName) {
+            const infoPanel = document.getElementById('anatomyInfo');
+            infoPanel.textContent = `Excellent! You found the ${organelleName}. Keep exploring the cell!`;
+        }
+
+        function showAdaptationInfo(adaptation) {
+            const infoPanel = document.getElementById('zoologyInfo');
+            infoPanel.textContent = `Perfect! ${adaptation.animal}'s ${adaptation.feature} helps it ${adaptation.advantage}!`;
+        }
+
+        // Game action functions
+        function anatomyAction1() {
+            switch(currentGame) {
+                case 'body-systems':
+                    gameScore += 10;
+                    playClap();
+                    break;
+                case 'heart-function':
+                    animateHeartPump();
+                    gameScore += 15;
+                    playClap();
+                    break;
+                default:
+                    gameScore += 10;
+                    playClap();
+            }
+            updateScore();
+            
+            if (gameScore >= 50) {
+                completeGame();
+            }
+        }
+
+        function anatomyAction2() {
+            gameLevel++;
+            if (currentSubject === 'anatomy') {
+                document.getElementById('anatomyLevel').textContent = gameLevel;
+            }
+            anatomyAction1();
+        }
+
+        function zoologyAction1() {
+            switch(currentGame) {
+                case 'animal-classification':
+                    gameScore += 10;
+                    playClap();
+                    break;
+                case 'life-cycles':
+                    currentQuestionIndex = 0;
+                    gameScore += 15;
+                    playClap();
+                    break;
+                default:
+                    gameScore += 10;
+                    playClap();
+            }
+            updateScore();
+            
+            if (gameScore >= 50) {
+                completeGame();
+            }
+        }
+
+        function zoologyAction2() {
+            gameLevel++;
+            if (currentSubject === 'zoology') {
+                document.getElementById('zoologyLevel').textContent = gameLevel;
+            }
+            zoologyAction1();
+        }
+
+        function animateHeartPump() {
+            const canvas = document.getElementById('anatomyCanvas');
+            const ctx = canvas.getContext('2d');
+            let scale = 1.0;
+            let growing = true;
+            let pumps = 0;
+            
+            const pumpAnimation = setInterval(() => {
+                ctx.clearRect(0, 0, 700, 400);
+                
+                // Draw animated heart
+                ctx.fillStyle = '#FF4757';
+                ctx.save();
+                ctx.scale(scale, scale);
+                ctx.beginPath();
+                ctx.arc(320/scale, 180/scale, 40, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(380/scale, 180/scale, 40, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Heart shape bottom
+                ctx.beginPath();
+                ctx.moveTo(350/scale, 240/scale);
+                ctx.lineTo(290/scale, 200/scale);
+                ctx.lineTo(410/scale, 200/scale);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+                
+                if (growing) {
+                    scale += 0.05;
+                    if (scale >= 1.3) {
+                        growing = false;
+                        pumps++;
+                    }
+                } else {
+                    scale -= 0.05;
+                    if (scale <= 1.0) {
+                        growing = true;
+                    }
+                }
+                
+                if (pumps >= 3) {
+                    clearInterval(pumpAnimation);
+                    drawHeartFunction(ctx, gameData.anatomy['heart-function']);
+                }
+            }, 50);
+        }
+
+        function resetAnatomyGame() {
+            if (currentGame) {
+                initAnatomyGame(currentGame);
+            }
+        }
+
+        function resetZoologyGame() {
+            if (currentGame) {
+                initZoologyGame(currentGame);
+            }
+        }
+
+        function backToAnatomyMenu() {
+            document.getElementById('anatomyGameArea').style.display = 'none';
+            stopGameTimer();
+        }
+
+        function backToZoologyMenu() {
+            document.getElementById('zoologyGameArea').style.display = 'none';
+            stopGameTimer();
+        }
+
+        function completeGame() {
+            if (!completedGames.has(currentGame)) {
+                completedGames.add(currentGame);
+                playSuccess();
+                
+                // Mark game card as completed
+                const gameCards = document.querySelectorAll('.game-card');
+                gameCards.forEach(card => {
+                    if (card.onclick && card.onclick.toString().includes(currentGame)) {
+                        card.classList.add('completed');
+                    }
+                });
+                
+                // Show completion message
+                const completionId = currentSubject === 'anatomy' ? 'anatomyCompletion' : 'zoologyCompletion';
+                const completionMsg = document.getElementById(completionId);
+                completionMsg.style.display = 'block';
+                
+                // Update progress
+                updateProgress();
+                
+                // Hide completion message after 4 seconds
+                setTimeout(() => {
+                    completionMsg.style.display = 'none';
+                }, 4000);
+                
+                // Create celebration particles
+                createParticles();
+            }
+            
+            stopGameTimer();
+        }
+
+        function updateProgress() {
+            const progress = (completedGames.size / 10) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${completedGames.size}/10 Games Completed`;
+            
+            // Update subject buttons
+            const anatomyGames = ['body-systems', 'organ-placement', 'bone-identification', 'heart-function', 'cell-structure'];
+            const zoologyGames = ['animal-classification', 'habitat-matching', 'life-cycles', 'food-web', 'adaptations'];
+            
+            const anatomyCompleted = anatomyGames.every(game => completedGames.has(game));
+            const zoologyCompleted = zoologyGames.every(game => completedGames.has(game));
+            
+            const buttons = document.querySelectorAll('.subject-btn');
+            if (anatomyCompleted) buttons[0].classList.add('completed');
+            if (zoologyCompleted) buttons[1].classList.add('completed');
+            
+            if (completedGames.size === 10) {
+                setTimeout(() => {
+                    document.getElementById('finalCelebration').style.display = 'flex';
+                    playSuccess();
+                }, 1500);
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particles';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.background = ['#FFD700', '#FF6347', '#32CD32', '#4682B4'][Math.floor(Math.random() * 4)];
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        function hideFinalCelebration() {
+            document.getElementById('finalCelebration').style.display = 'none';
+        }
+
+        // Complete the startGame and navigation functions
+        function startGame(gameId) {
+            currentGame = gameId;
+            gameScore = 0;
+            gameLevel = 1;
+            currentQuestionIndex = 0;
+            gameState = {};
+            
+            hideGameAreas();
+            
+            if (currentSubject === 'anatomy') {
+                document.getElementById('anatomyGameArea').style.display = 'block';
+                initAnatomyGame(gameId);
+                setupCanvasEvents(document.getElementById('anatomyCanvas'), true);
+            } else {
+                document.getElementById('zoologyGameArea').style.display = 'block';
+                initZoologyGame(gameId);
+                setupCanvasEvents(document.getElementById('zoologyCanvas'), false);
+            }
+            
+            startGameTimer();
+        }
+
+        function hideGameAreas() {
+            document.getElementById('anatomyGameArea').style.display = 'none';
+            document.getElementById('zoologyGameArea').style.display = 'none';
+        }
+
+        function showSubject(subject) {
+            // Hide all subject sections
+            document.querySelectorAll('.subject-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected subject section
+            document.getElementById(subject).classList.add('active');
+            
+            // Add active class to selected button
+            const buttons = document.querySelectorAll('.subject-btn');
+            if (subject === 'anatomy') {
+                buttons[0].classList.add('active');
+            } else {
+                buttons[1].classList.add('active');
+            }
+            
+            currentSubject = subject;
+            hideGameAreas();
+        }
+
+        // Initialize the game on page load
+        window.onload = function() {
+            // Enable audio context on first user interaction
+            document.body.addEventListener('click', initAudio, { once: true });
+            updateProgress();
+            
+            // Setup canvas event handlers initially
+            setupCanvasEvents(document.getElementById('anatomyCanvas'), true);
+            setupCanvasEvents(document.getElementById('zoologyCanvas'), false);
+        };
+
+        // Handle window resize for responsive canvas
+        window.addEventListener('resize', function() {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach(canvas => {
+                if (window.innerWidth <= 768) {
+                    canvas.style.width = '100%';
+                    canvas.style.maxWidth = '500px';
+                    canvas.style.height = 'auto';
+                } else {
+                    canvas.style.width = '700px';
+                    canvas.style.height = '400px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

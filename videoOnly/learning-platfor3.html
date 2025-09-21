@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Learning Platform - Video Course</title>
+    <meta name="description" content="Interactive learning platform with 6 YouTube videos, progress tracking, and gamification elements to motivate student engagement">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        /* Header Styles */
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .title-section h1 {
+            font-size: 1.8rem;
+            color: #1f2937;
+            margin-bottom: 0.2rem;
+        }
+
+        .title-section p {
+            color: #6b7280;
+            font-size: 0.9rem;
+        }
+
+        .stats-section {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .points-display {
+            background: linear-gradient(45deg, #f59e0b, #f97316);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+        }
+
+        .progress-circle {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+
+        .progress-ring-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 4;
+        }
+
+        .progress-ring-bar {
+            fill: none;
+            stroke: #10b981;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 157; /* 2π × 25 */
+            stroke-dashoffset: 157;
+            transition: stroke-dashoffset 0.5s ease;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #374151;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .welcome-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .welcome-section p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Video Grid */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            height: 200px;
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .completion-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #10b981;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+        }
+
+        .completion-badge.show {
+            transform: scale(1);
+            animation: bounceIn 0.6s ease;
+        }
+
+        .video-content {
+            padding: 1.5rem;
+        }
+
+        .video-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+            gap: 1rem;
+        }
+
+        .video-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            flex: 1;
+        }
+
+        .points-badge {
+            background: #4f46e5;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .progress-section {
+            margin-bottom: 1rem;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        .video-description {
+            color: #6b7280;
+            line-height: 1.6;
+            font-size: 0.9rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            margin: 1rem;
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .congrats-icon {
+            background: linear-gradient(45deg, #10b981, #059669);
+            color: white;
+        }
+
+        .complete-icon {
+            background: linear-gradient(45deg, #f59e0b, #f97316);
+            color: white;
+        }
+
+        .modal h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #1f2937;
+        }
+
+        .modal p {
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .points-highlight {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: white;
+            padding: 1rem;
+            border-radius: 15px;
+            margin: 1rem 0;
+        }
+
+        .modal-button {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .modal-button:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 8px;
+            height: 8px;
+            z-index: 1500;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.1); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .stats-section {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .welcome-section h2 {
+                font-size: 2rem;
+            }
+
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🎓</div>
+                <div class="title-section">
+                    <h1>Learnify</h1>
+                    <p>Master Maths skills</p>
+                </div>
+            </div>
+            
+            <div class="stats-section">
+                <div class="points-display">
+                    ⭐ Points: <span id="totalPoints">0</span>
+                </div>
+                
+                <div class="progress-circle">
+                    <svg class="progress-ring" width="60" height="60">
+                        <circle class="progress-ring-bg" cx="30" cy="30" r="25"></circle>
+                        <circle class="progress-ring-bar" cx="30" cy="30" r="25" id="overallProgressCircle"></circle>
+                    </svg>
+                    <div class="progress-text">
+                        <span id="overallProgress">0</span>%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <h2>Welcome to Your Learning Journey! 🚀</h2>
+            <p>Watch all 6 videos to complete this course and earn points for your dedication. Each video brings you closer to mastering new skills!</p>
+        </div>
+
+        <!-- Video Grid -->
+        <div class="video-grid" id="videoGrid">
+            <!-- Videos will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Congratulations Modal -->
+    <div class="modal" id="congratsModal">
+        <div class="modal-content">
+            <div class="modal-icon congrats-icon">🏆</div>
+            <h3>Congratulations! 🎉</h3>
+            <p>You've completed another video and earned <span id="earnedPoints">0</span> points!</p>
+            <div class="points-highlight">
+                <div style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 0.5rem;">Total Points</div>
+                <div style="font-size: 2rem; font-weight: bold;" id="modalTotalPoints">0</div>
+            </div>
+            <button class="modal-button" onclick="closeCongratsModal()">Continue Learning</button>
+        </div>
+    </div>
+
+    <!-- Course Complete Modal -->
+    <div class="modal" id="completeModal">
+        <div class="modal-content">
+            <div class="modal-icon complete-icon">🎓</div>
+            <h3>Course Complete! 🏆</h3>
+            <p>Amazing! You've completed all 6 videos and earned a total of <span id="finalTotalPoints">0</span> points!</p>
+            <div class="points-highlight" style="background: linear-gradient(45deg, #10b981, #059669);">
+                <div style="font-size: 1.1rem; font-weight: bold; margin-bottom: 0.5rem;">🎓 Certificate Earned!</div>
+                <div style="font-size: 0.9rem; opacity: 0.9;">You are now ready for advanced courses</div>
+            </div>
+            <button class="modal-button" onclick="closeCourseCompleteModal()">Explore More Courses</button>
+        </div>
+    </div>
+
+    <!-- YouTube API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <script>
+        // Video data configuration
+        const videoInfos = [
+            {
+                id: "CA9XLJpQp3c",
+                title: "Fractions are Parts",
+                description: "Discover what fractions really are! Learn how fractions represent parts of a whole and understand the fundamental concept that fractions show us pieces of something larger. Perfect introduction to fraction basics.",
+                points: 50
+            },
+            {
+                id: "qDc_-GTipBk",
+                title: "Working with Parts", 
+                description: "Practice working with different parts and wholes. Learn how to identify, compare, and manipulate fractional parts in various real-world situations. Build confidence with hands-on fraction concepts.",
+                points: 75
+            },
+            {
+                id: "3xwDryouw6o",
+                title: "Fractions are Division",
+                description: "Understand the powerful connection between fractions and division. Learn how every fraction represents a division problem and discover why this relationship makes fraction math so much easier to understand.",
+                points: 100
+            },
+            {
+                id: "17IgK9b6P2M",
+                title: "Types of Fractions",
+                description: "Explore the different types of fractions including proper fractions, improper fractions, and mixed numbers. Learn to identify, convert between, and work with each type confidently.",
+                points: 125
+            },
+            {
+                id: "Mst8iZjIpFE",
+                title: "Fractions and Decimals",
+                description: "Master the relationship between fractions and decimals. Learn how to convert back and forth between these two number representations and understand when to use each form.",
+                points: 150
+            },
+            {
+                id: "_jcW-ZgpRbM",
+                title: "Converting Base-10 Fractions",
+                description: "Learn advanced techniques for converting fractions to and from base-10 decimal form. Master the algorithms and shortcuts that make these conversions quick and accurate.",
+                points: 200
+            }
+        ];
+
+        // Global variables
+        let videoData = {};
+        let players = {};
+        let progressIntervals = {};
+        let apiReady = false;
+
+        // Initialize video data from localStorage or defaults
+        function initializeVideoData() {
+            const saved = localStorage.getItem('learningProgress');
+            const defaultData = {};
+            
+            videoInfos.forEach((video, index) => {
+                const videoNumber = index + 1;
+                defaultData[videoNumber] = {
+                    completed: false,
+                    points: video.points,
+                    progress: 0
+                };
+            });
+            
+            if (saved) {
+                videoData = { ...defaultData, ...JSON.parse(saved) };
+            } else {
+                videoData = defaultData;
+            }
+        }
+
+        // Save progress to localStorage
+        function saveProgress() {
+            localStorage.setItem('learningProgress', JSON.stringify(videoData));
+        }
+
+        // Create video grid HTML
+        function createVideoGrid() {
+            const grid = document.getElementById('videoGrid');
+            
+            videoInfos.forEach((video, index) => {
+                const videoNumber = index + 1;
+                const data = videoData[videoNumber];
+                
+                const videoCard = document.createElement('div');
+                videoCard.className = 'video-card';
+                videoCard.innerHTML = `
+                    <div class="video-container">
+                        <iframe 
+                            id="video${videoNumber}"
+                            src="https://www.youtube.com/embed/${video.id}?enablejsapi=1"
+                            frameborder="0" 
+                            allowfullscreen
+                        ></iframe>
+                        <div class="completion-badge ${data.completed ? 'show' : ''}" id="badge${videoNumber}">
+                            ✓
+                        </div>
+                    </div>
+                    <div class="video-content">
+                        <div class="video-header">
+                            <div class="video-title">${video.title}</div>
+                            <div class="points-badge">+${video.points} pts</div>
+                        </div>
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Progress</span>
+                                <span id="progressText${videoNumber}">${Math.round(data.progress)}%</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="progressBar${videoNumber}" 
+                                     style="width: ${data.progress}%"></div>
+                            </div>
+                        </div>
+                        <div class="video-description">${video.description}</div>
+                    </div>
+                `;
+                
+                grid.appendChild(videoCard);
+            });
+        }
+
+        // YouTube API ready callback
+        function onYouTubeIframeAPIReady() {
+            apiReady = true;
+            initializePlayers();
+        }
+
+        // Initialize YouTube players
+        function initializePlayers() {
+            if (!apiReady) return;
+            
+            videoInfos.forEach((video, index) => {
+                const videoNumber = index + 1;
+                try {
+                    players[videoNumber] = new YT.Player(`video${videoNumber}`, {
+                        events: {
+                            'onStateChange': (event) => onPlayerStateChange(event, videoNumber)
+                        }
+                    });
+                } catch (error) {
+                    console.error(`Error initializing player ${videoNumber}:`, error);
+                }
+            });
+        }
+
+        // Handle player state changes
+        function onPlayerStateChange(event, videoNumber) {
+            if (event.data === YT.PlayerState.ENDED && !videoData[videoNumber].completed) {
+                completeVideo(videoNumber);
+            }
+            
+            if (event.data === YT.PlayerState.PLAYING) {
+                startProgressTracking(videoNumber);
+            } else {
+                stopProgressTracking(videoNumber);
+            }
+        }
+
+        // Start tracking video progress
+        function startProgressTracking(videoNumber) {
+            if (videoData[videoNumber].completed) return;
+            
+            progressIntervals[videoNumber] = setInterval(() => {
+                const player = players[videoNumber];
+                if (player && player.getCurrentTime && player.getDuration) {
+                    try {
+                        const currentTime = player.getCurrentTime();
+                        const duration = player.getDuration();
+                        
+                        if (duration > 0) {
+                            const progress = Math.min((currentTime / duration) * 100, 100);
+                            updateVideoProgress(videoNumber, progress);
+                        }
+                    } catch (error) {
+                        console.error(`Error tracking progress for video ${videoNumber}:`, error);
+                    }
+                }
+            }, 1000);
+        }
+
+        // Stop tracking video progress
+        function stopProgressTracking(videoNumber) {
+            if (progressIntervals[videoNumber]) {
+                clearInterval(progressIntervals[videoNumber]);
+                delete progressIntervals[videoNumber];
+            }
+        }
+
+        // Update video progress
+        function updateVideoProgress(videoNumber, progress) {
+            videoData[videoNumber].progress = progress;
+            
+            // Update UI
+            const progressBar = document.getElementById(`progressBar${videoNumber}`);
+            const progressText = document.getElementById(`progressText${videoNumber}`);
+            
+            if (progressBar) progressBar.style.width = `${progress}%`;
+            if (progressText) progressText.textContent = `${Math.round(progress)}%`;
+            
+            updateOverallProgress();
+            saveProgress();
+        }
+
+        // Complete a video
+        function completeVideo(videoNumber) {
+            if (videoData[videoNumber].completed) return;
+            
+            videoData[videoNumber].completed = true;
+            videoData[videoNumber].progress = 100;
+            
+            // Update UI
+            const badge = document.getElementById(`badge${videoNumber}`);
+            if (badge) {
+                badge.classList.add('show');
+            }
+            
+            updateVideoProgress(videoNumber, 100);
+            createConfetti();
+            showCongratsModal(videoData[videoNumber].points);
+            
+            // Check if all videos are complete
+            setTimeout(() => {
+                const allCompleted = Object.values(videoData).every(video => video.completed);
+                if (allCompleted) {
+                    setTimeout(() => showCourseCompleteModal(), 2000);
+                }
+            }, 1000);
+        }
+
+        // Update overall progress display
+        function updateOverallProgress() {
+            const completedCount = Object.values(videoData).filter(video => video.completed).length;
+            const totalPoints = Object.values(videoData).reduce((total, video) => {
+                return total + (video.completed ? video.points : 0);
+            }, 0);
+            const overallProgress = (completedCount / videoInfos.length) * 100;
+            
+            // Update points display
+            document.getElementById('totalPoints').textContent = totalPoints;
+            
+            // Update progress circle
+            const progressCircle = document.getElementById('overallProgressCircle');
+            const circumference = 2 * Math.PI * 25; // radius = 25
+            const offset = circumference - (overallProgress / 100) * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            
+            // Update progress text
+            document.getElementById('overallProgress').textContent = Math.round(overallProgress);
+        }
+
+        // Create confetti animation
+        function createConfetti() {
+            const colors = ['#4f46e5', '#7c3aed', '#10b981', '#f59e0b', '#ef4444'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 2 + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        // Show congratulations modal
+        function showCongratsModal(points) {
+            const modal = document.getElementById('congratsModal');
+            const earnedPoints = document.getElementById('earnedPoints');
+            const modalTotalPoints = document.getElementById('modalTotalPoints');
+            
+            earnedPoints.textContent = points;
+            modalTotalPoints.textContent = getTotalPoints();
+            modal.classList.add('show');
+        }
+
+        // Close congratulations modal
+        function closeCongratsModal() {
+            const modal = document.getElementById('congratsModal');
+            modal.classList.remove('show');
+        }
+
+        // Show course complete modal
+        function showCourseCompleteModal() {
+            const modal = document.getElementById('completeModal');
+            const finalTotalPoints = document.getElementById('finalTotalPoints');
+            
+            finalTotalPoints.textContent = getTotalPoints();
+            modal.classList.add('show');
+        }
+
+        // Close course complete modal
+        function closeCourseCompleteModal() {
+            const modal = document.getElementById('completeModal');
+            modal.classList.remove('show');
+        }
+
+        // Get total points
+        function getTotalPoints() {
+            return Object.values(videoData).reduce((total, video) => {
+                return total + (video.completed ? video.points : 0);
+            }, 0);
+        }
+
+        // Initialize the application
+        function init() {
+            initializeVideoData();
+            createVideoGrid();
+            updateOverallProgress();
+            
+            // Initialize YouTube API if not already loaded
+            if (typeof YT === 'undefined') {
+                // YouTube API will call onYouTubeIframeAPIReady when ready
+            } else if (YT.Player) {
+                apiReady = true;
+                initializePlayers();
+            }
+        }
+
+        // Close modals when clicking outside
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('show');
+            }
+        });
+
+        // Start the application
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's Laws of Motion - Interactive Physics Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .law-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .law-btn {
+            padding: 15px 30px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .law-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+
+        .law-btn.active {
+            background: rgba(255,255,255,0.4);
+            border-color: #4CAF50;
+        }
+
+        .law-btn.completed {
+            background: rgba(76, 175, 80, 0.8);
+            border-color: #4CAF50;
+        }
+
+        .game-area {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .law-section {
+            display: none;
+        }
+
+        .law-section.active {
+            display: block;
+        }
+
+        .law-title {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .law-description {
+            font-size: 1.3em;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        canvas {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .control-btn {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #FF6B6B, #FF8E8E);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .control-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .control-btn.success {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .info-panel {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .values-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .value-card {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .value-card h3 {
+            color: #4CAF50;
+            margin-bottom: 5px;
+        }
+
+        .completion-message {
+            background: linear-gradient(45deg, #4CAF50, #66BB6A);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+            display: none;
+            animation: celebrate 0.5s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .slider-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .slider-container label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .slider {
+            width: 200px;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.3);
+            outline: none;
+            margin: 0 10px;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .final-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(76, 175, 80, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .celebration-content {
+            text-align: center;
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .celebration-content h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            color: #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .law-navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .law-btn {
+                width: 80%;
+                max-width: 300px;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 500px;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Newton's Laws of Motion</h1>
+            <p>Interactive Physics Adventure</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="law-navigation">
+            <button class="law-btn active" onclick="showLaw(1)">First Law<br><small>Inertia</small></button>
+            <button class="law-btn" onclick="showLaw(2)">Second Law<br><small>F = ma</small></button>
+            <button class="law-btn" onclick="showLaw(3)">Third Law<br><small>Action-Reaction</small></button>
+        </div>
+
+        <div class="game-area">
+            <!-- First Law: Inertia -->
+            <div class="law-section active" id="law1">
+                <h2 class="law-title">First Law: Law of Inertia</h2>
+                <div class="law-description">
+                    "An object at rest stays at rest, and an object in motion stays in motion, unless acted upon by an external force."
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="canvas1" width="600" height="300"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" onclick="startBall()">Start Ball</button>
+                    <button class="control-btn" onclick="stopBall()">Apply Friction</button>
+                    <button class="control-btn" onclick="resetLaw1()">Reset</button>
+                </div>
+                
+                <div class="info-panel">
+                    <p>Click "Start Ball" to see the ball move at constant velocity. Click "Apply Friction" to see how external force stops the motion.</p>
+                    <div class="values-display">
+                        <div class="value-card">
+                            <h3>Velocity</h3>
+                            <div id="velocity1">0 m/s</div>
+                        </div>
+                        <div class="value-card">
+                            <h3>Force Applied</h3>
+                            <div id="force1">0 N</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="completion-message" id="completion1">
+                    <h3>🎉 Excellent! You've mastered the First Law!</h3>
+                    <p>Objects resist changes in motion - that's inertia!</p>
+                </div>
+            </div>
+
+            <!-- Second Law: F = ma -->
+            <div class="law-section" id="law2">
+                <h2 class="law-title">Second Law: Force and Acceleration</h2>
+                <div class="law-description">
+                    "The acceleration of an object is directly proportional to the force applied and inversely proportional to its mass. F = ma"
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="canvas2" width="600" height="300"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <div class="slider-container">
+                        <label>Force: <span id="forceValue">5</span> N</label>
+                        <input type="range" class="slider" id="forceSlider" min="0" max="10" value="5" oninput="updateForce()">
+                    </div>
+                    <div class="slider-container">
+                        <label>Mass: <span id="massValue">2</span> kg</label>
+                        <input type="range" class="slider" id="massSlider" min="1" max="5" value="2" oninput="updateMass()">
+                    </div>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" onclick="applyForce()">Apply Force</button>
+                    <button class="control-btn" onclick="resetLaw2()">Reset</button>
+                </div>
+                
+                <div class="info-panel">
+                    <p>Adjust force and mass to see how they affect acceleration. Watch how F = ma works in real-time!</p>
+                    <div class="values-display">
+                        <div class="value-card">
+                            <h3>Acceleration</h3>
+                            <div id="acceleration2">0 m/s²</div>
+                        </div>
+                        <div class="value-card">
+                            <h3>F = ma</h3>
+                            <div id="equation2">0 = 0 × 0</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="completion-message" id="completion2">
+                    <h3>🎉 Amazing! You understand F = ma!</h3>
+                    <p>More force = more acceleration, more mass = less acceleration!</p>
+                </div>
+            </div>
+
+            <!-- Third Law: Action-Reaction -->
+            <div class="law-section" id="law3">
+                <h2 class="law-title">Third Law: Action and Reaction</h2>
+                <div class="law-description">
+                    "For every action, there is an equal and opposite reaction."
+                </div>
+                
+                <div class="canvas-container">
+                    <canvas id="canvas3" width="600" height="300"></canvas>
+                </div>
+                
+                <div class="controls">
+                    <button class="control-btn" onclick="launchRocket()">Launch Rocket</button>
+                    <button class="control-btn" onclick="collisionDemo()">Collision Demo</button>
+                    <button class="control-btn" onclick="resetLaw3()">Reset</button>
+                </div>
+                
+                <div class="info-panel">
+                    <p>Watch the rocket push against exhaust gases, or see how objects bounce off each other with equal and opposite forces.</p>
+                    <div class="values-display">
+                        <div class="value-card">
+                            <h3>Action Force</h3>
+                            <div id="actionForce">0 N</div>
+                        </div>
+                        <div class="value-card">
+                            <h3>Reaction Force</h3>
+                            <div id="reactionForce">0 N</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="completion-message" id="completion3">
+                    <h3>🎉 Perfect! You've conquered Newton's Third Law!</h3>
+                    <p>Action and reaction forces are always equal and opposite!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-celebration" id="finalCelebration">
+        <div class="celebration-content">
+            <h2>🎉 Congratulations! 🎉</h2>
+            <h3>You've mastered all three of Newton's Laws of Motion!</h3>
+            <p>You're now ready to understand the fundamental principles that govern motion in our universe!</p>
+            <button class="control-btn" onclick="hideFinalCelebration()">Continue Exploring</button>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context for sound effects
+        let audioContext;
+        let completedLaws = new Set();
+
+        // Initialize audio
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Play clap sound
+        function playClap() {
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Create clap-like sound
+            oscillator.frequency.setValueAtTime(1000, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(100, audioContext.currentTime + 0.1);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.2);
+            
+            // Add white noise for realistic clap
+            const bufferSize = audioContext.sampleRate * 0.2;
+            const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+            const output = buffer.getChannelData(0);
+            
+            for (let i = 0; i < bufferSize; i++) {
+                output[i] = (Math.random() * 2 - 1) * 0.1;
+            }
+            
+            const whiteNoise = audioContext.createBufferSource();
+            const whiteNoiseGain = audioContext.createGain();
+            
+            whiteNoise.buffer = buffer;
+            whiteNoise.connect(whiteNoiseGain);
+            whiteNoiseGain.connect(audioContext.destination);
+            
+            whiteNoiseGain.gain.setValueAtTime(0.1, audioContext.currentTime);
+            whiteNoiseGain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+            
+            whiteNoise.start(audioContext.currentTime);
+            whiteNoise.stop(audioContext.currentTime + 0.15);
+        }
+
+        // Play success sound
+        function playSuccess() {
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+        }
+
+        // Navigation functions
+        function showLaw(lawNumber) {
+            // Hide all law sections
+            document.querySelectorAll('.law-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all buttons
+            document.querySelectorAll('.law-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected law section
+            document.getElementById(`law${lawNumber}`).classList.add('active');
+            document.querySelectorAll('.law-btn')[lawNumber - 1].classList.add('active');
+            
+            // Stop all animations
+            stopAllAnimations();
+        }
+
+        function stopAllAnimations() {
+            // Clear all animation intervals
+            if (window.animationInterval1) clearInterval(window.animationInterval1);
+            if (window.animationInterval2) clearInterval(window.animationInterval2);
+            if (window.animationInterval3) clearInterval(window.animationInterval3);
+        }
+
+        function updateProgress() {
+            const progress = (completedLaws.size / 3) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            if (completedLaws.size === 3) {
+                setTimeout(() => {
+                    document.getElementById('finalCelebration').style.display = 'flex';
+                    playSuccess();
+                }, 1000);
+            }
+        }
+
+        function markLawCompleted(lawNumber) {
+            if (!completedLaws.has(lawNumber)) {
+                completedLaws.add(lawNumber);
+                playClap();
+                
+                // Show completion message
+                const completionMsg = document.getElementById(`completion${lawNumber}`);
+                completionMsg.style.display = 'block';
+                
+                // Mark button as completed
+                document.querySelectorAll('.law-btn')[lawNumber - 1].classList.add('completed');
+                
+                // Update progress
+                updateProgress();
+                
+                // Hide completion message after 3 seconds
+                setTimeout(() => {
+                    completionMsg.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        function hideFinalCelebration() {
+            document.getElementById('finalCelebration').style.display = 'none';
+        }
+
+        // First Law: Inertia
+        let ball1 = { x: 50, y: 150, vx: 0, vy: 0, radius: 20 };
+        let friction1 = false;
+
+        function drawLaw1() {
+            const canvas = document.getElementById('canvas1');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(0, 270, canvas.width, 30);
+            
+            // Draw ball
+            ctx.beginPath();
+            ctx.arc(ball1.x, ball1.y, ball1.radius, 0, 2 * Math.PI);
+            ctx.fillStyle = '#FF6B6B';
+            ctx.fill();
+            ctx.strokeStyle = '#FF4444';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            
+            // Draw velocity vector
+            if (ball1.vx !== 0) {
+                ctx.beginPath();
+                ctx.moveTo(ball1.x, ball1.y);
+                ctx.lineTo(ball1.x + ball1.vx * 3, ball1.y);
+                ctx.strokeStyle = '#FFD700';
+                ctx.lineWidth = 4;
+                ctx.stroke();
+                
+                // Arrow head
+                const angle = Math.atan2(0, ball1.vx);
+                const headlen = 10;
+                ctx.moveTo(ball1.x + ball1.vx * 3, ball1.y);
+                ctx.lineTo(ball1.x + ball1.vx * 3 - headlen * Math.cos(angle - Math.PI / 6), ball1.y - headlen * Math.sin(angle - Math.PI / 6));
+                ctx.moveTo(ball1.x + ball1.vx * 3, ball1.y);
+                ctx.lineTo(ball1.x + ball1.vx * 3 - headlen * Math.cos(angle + Math.PI / 6), ball1.y - headlen * Math.sin(angle + Math.PI / 6));
+                ctx.stroke();
+            }
+            
+            // Update ball position
+            if (ball1.vx > 0) {
+                ball1.x += ball1.vx;
+                
+                // Apply friction if enabled
+                if (friction1) {
+                    ball1.vx *= 0.98;
+                    if (ball1.vx < 0.1) ball1.vx = 0;
+                }
+                
+                // Bounce off walls
+                if (ball1.x > canvas.width - ball1.radius) {
+                    ball1.x = canvas.width - ball1.radius;
+                    ball1.vx *= -0.8;
+                }
+            }
+            
+            // Update display values
+            document.getElementById('velocity1').textContent = ball1.vx.toFixed(1) + ' m/s';
+            document.getElementById('force1').textContent = friction1 ? '2.0 N' : '0 N';
+        }
+
+        function startBall() {
+            ball1.vx = 3;
+            friction1 = false;
+            
+            if (window.animationInterval1) clearInterval(window.animationInterval1);
+            window.animationInterval1 = setInterval(drawLaw1, 16);
+            
+            // Mark as completed after ball moves for a while
+            setTimeout(() => {
+                if (ball1.vx > 0) {
+                    markLawCompleted(1);
+                }
+            }, 2000);
+        }
+
+        function stopBall() {
+            friction1 = true;
+        }
+
+        function resetLaw1() {
+            ball1.x = 50;
+            ball1.y = 150;
+            ball1.vx = 0;
+            friction1 = false;
+            if (window.animationInterval1) clearInterval(window.animationInterval1);
+            drawLaw1();
+        }
+
+        // Second Law: F = ma
+        let ball2 = { x: 50, y: 150, vx: 0, ax: 0, mass: 2, force: 5 };
+        let applying_force = false;
+
+        function drawLaw2() {
+            const canvas = document.getElementById('canvas2');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw ground
+            ctx.fillStyle = '#4CAF50';
+            ctx.fillRect(0, 270, canvas.width, 30);
+            
+            // Draw ball (size represents mass)
+            const radius = 15 + ball2.mass * 3;
+            ctx.beginPath();
+            ctx.arc(ball2.x, ball2.y, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = `hsl(${200 + ball2.mass * 20}, 70%, 60%)`;
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Draw force vector
+            if (applying_force) {
+                ctx.beginPath();
+                ctx.moveTo(ball2.x - radius, ball2.y);
+                ctx.lineTo(ball2.x - radius - ball2.force * 10, ball2.y);
+                ctx.strokeStyle = '#FF4444';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+                
+                // Arrow head
+                ctx.moveTo(ball2.x - radius - ball2.force * 10, ball2.y);
+                ctx.lineTo(ball2.x - radius - ball2.force * 10 + 15, ball2.y - 8);
+                ctx.lineTo(ball2.x - radius - ball2.force * 10 + 15, ball2.y + 8);
+                ctx.fill();
+            }
+            
+            // Update physics
+            if (applying_force) {
+                ball2.ax = ball2.force / ball2.mass;
+                ball2.vx += ball2.ax * 0.1;
+                ball2.x += ball2.vx;
+                
+                // Apply air resistance
+                ball2.vx *= 0.99;
+                
+                // Bounce off walls
+                if (ball2.x > canvas.width - radius) {
+                    ball2.x = canvas.width - radius;
+                    ball2.vx *= -0.7;
+                }
+            }
+            
+            // Update display values
+            document.getElementById('acceleration2').textContent = ball2.ax.toFixed(2) + ' m/s²';
+            document.getElementById('equation2').textContent = `${ball2.force} = ${ball2.mass} × ${ball2.ax.toFixed(2)}`;
+        }
+
+        function updateForce() {
+            ball2.force = parseFloat(document.getElementById('forceSlider').value);
+            document.getElementById('forceValue').textContent = ball2.force;
+        }
+
+        function updateMass() {
+            ball2.mass = parseFloat(document.getElementById('massSlider').value);
+            document.getElementById('massValue').textContent = ball2.mass;
+        }
+
+        function applyForce() {
+            applying_force = true;
+            
+            if (window.animationInterval2) clearInterval(window.animationInterval2);
+            window.animationInterval2 = setInterval(drawLaw2, 16);
+            
+            // Mark as completed after applying force
+            setTimeout(() => {
+                if (applying_force) {
+                    markLawCompleted(2);
+                }
+            }, 1500);
+            
+            // Stop applying force after 3 seconds
+            setTimeout(() => {
+                applying_force = false;
+            }, 3000);
+        }
+
+        function resetLaw2() {
+            ball2.x = 50;
+            ball2.y = 150;
+            ball2.vx = 0;
+            ball2.ax = 0;
+            applying_force = false;
+            if (window.animationInterval2) clearInterval(window.animationInterval2);
+            drawLaw2();
+        }
+
+        // Third Law: Action-Reaction
+        let rocket = { x: 300, y: 200, vx: 0, vy: 0 };
+        let exhaust = [];
+        let ball3a = { x: 200, y: 150, vx: 0, radius: 25 };
+        let ball3b = { x: 400, y: 150, vx: 0, radius: 25 };
+        let demo_mode = '';
+
+        function drawLaw3() {
+            const canvas = document.getElementById('canvas3');
+            const ctx = canvas.getContext('2d');
+            
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (demo_mode === 'rocket') {
+                // Draw rocket
+                ctx.fillStyle = '#FFD700';
+                ctx.fillRect(rocket.x - 15, rocket.y - 30, 30, 60);
+                ctx.fillStyle = '#FF6B6B';
+                ctx.beginPath();
+                ctx.moveTo(rocket.x - 15, rocket.y - 30);
+                ctx.lineTo(rocket.x, rocket.y - 50);
+                ctx.lineTo(rocket.x + 15, rocket.y - 30);
+                ctx.fill();
+                
+                // Draw exhaust particles
+                exhaust.forEach(particle => {
+                    ctx.fillStyle = `rgba(255, ${100 + particle.life * 100}, 0, ${particle.life})`;
+                    ctx.beginPath();
+                    ctx.arc(particle.x, particle.y, particle.size, 0, 2 * Math.PI);
+                    ctx.fill();
+                    
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    particle.life -= 0.02;
+                });
+                
+                // Remove dead particles
+                exhaust = exhaust.filter(particle => particle.life > 0);
+                
+                // Add new exhaust particles
+                if (Math.random() < 0.3) {
+                    exhaust.push({
+                        x: rocket.x,
+                        y: rocket.y + 30,
+                        vx: (Math.random() - 0.5) * 4,
+                        vy: Math.random() * 3 + 2,
+                        size: Math.random() * 5 + 2,
+                        life: 1
+                    });
+                }
+                
+                // Update rocket
+                rocket.vy -= 0.1; // Thrust upward
+                rocket.y += rocket.vy;
+                rocket.x += rocket.vx;
+                
+                // Keep rocket in bounds
+                if (rocket.y < 50) rocket.vy = Math.abs(rocket.vy) * 0.3;
+                if (rocket.y > canvas.height - 50) rocket.vy = -Math.abs(rocket.vy) * 0.3;
+                
+                // Update force displays
+                document.getElementById('actionForce').textContent = '10 N ↑';
+                document.getElementById('reactionForce').textContent = '10 N ↓';
+                
+            } else if (demo_mode === 'collision') {
+                // Draw collision balls
+                ctx.beginPath();
+                ctx.arc(ball3a.x, ball3a.y, ball3a.radius, 0, 2 * Math.PI);
+                ctx.fillStyle = '#4CAF50';
+                ctx.fill();
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.arc(ball3b.x, ball3b.y, ball3b.radius, 0, 2 * Math.PI);
+                ctx.fillStyle = '#2196F3';
+                ctx.fill();
+                ctx.stroke();
+                
+                // Update collision physics
+                ball3a.x += ball3a.vx;
+                ball3b.x += ball3b.vx;
+                
+                // Check collision
+                const distance = Math.sqrt((ball3a.x - ball3b.x) ** 2 + (ball3a.y - ball3b.y) ** 2);
+                if (distance < ball3a.radius + ball3b.radius && ball3a.vx > 0) {
+                    // Collision! Exchange velocities (elastic collision)
+                    const temp = ball3a.vx;
+                    ball3a.vx = -ball3b.vx * 0.8;
+                    ball3b.vx = temp * 0.8;
+                    
+                    // Update force displays
+                    document.getElementById('actionForce').textContent = '15 N →';
+                    document.getElementById('reactionForce').textContent = '15 N ←';
+                }
+                
+                // Apply friction
+                ball3a.vx *= 0.99;
+                ball3b.vx *= 0.99;
+            }
+        }
+
+        function launchRocket() {
+            demo_mode = 'rocket';
+            rocket.x = 300;
+            rocket.y = 200;
+            rocket.vx = 0;
+            rocket.vy = 0;
+            exhaust = [];
+            
+            if (window.animationInterval3) clearInterval(window.animationInterval3);
+            window.animationInterval3 = setInterval(drawLaw3, 50);
+            
+            // Mark as completed after rocket launches
+            setTimeout(() => {
+                if (demo_mode === 'rocket') {
+                    markLawCompleted(3);
+                }
+            }, 2000);
+        }
+
+        function collisionDemo() {
+            demo_mode = 'collision';
+            ball3a.x = 200;
+            ball3a.y = 150;
+            ball3a.vx = 4;
+            ball3b.x = 400;
+            ball3b.y = 150;
+            ball3b.vx = 0;
+            
+            if (window.animationInterval3) clearInterval(window.animationInterval3);
+            window.animationInterval3 = setInterval(drawLaw3, 16);
+            
+            // Mark as completed when collision happens
+            setTimeout(() => {
+                if (demo_mode === 'collision') {
+                    markLawCompleted(3);
+                }
+            }, 1000);
+        }
+
+        function resetLaw3() {
+            demo_mode = '';
+            rocket = { x: 300, y: 200, vx: 0, vy: 0 };
+            exhaust = [];
+            ball3a = { x: 200, y: 150, vx: 0, radius: 25 };
+            ball3b = { x: 400, y: 150, vx: 0, radius: 25 };
+            
+            if (window.animationInterval3) clearInterval(window.animationInterval3);
+            
+            const canvas = document.getElementById('canvas3');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            document.getElementById('actionForce').textContent = '0 N';
+            document.getElementById('reactionForce').textContent = '0 N';
+        }
+
+        // Initialize the first law on page load
+        window.onload = function() {
+            drawLaw1();
+            drawLaw2();
+            
+            // Enable audio context on first user interaction
+            document.body.addEventListener('click', initAudio, { once: true });
+        };
+
+        // Handle window resize for responsive canvas
+        window.addEventListener('resize', function() {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach(canvas => {
+                if (window.innerWidth <= 768) {
+                    canvas.style.width = '100%';
+                    canvas.style.height = 'auto';
+                } else {
+                    canvas.style.width = '600px';
+                    canvas.style.height = '300px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

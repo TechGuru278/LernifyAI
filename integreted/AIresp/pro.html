@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive AI Tutor - Personalized Learning</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .subject-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            background: #f8f9fa;
+        }
+
+        .subject-btn {
+            background: white;
+            border: 2px solid #6366F1;
+            color: #6366F1;
+            padding: 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subject-btn:hover,
+        .subject-btn.active {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .subject-btn i {
+            font-size: 1.5rem;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            padding: 25px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .chat-messages {
+            height: 400px;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            padding: 12px 18px;
+            border-radius: 20px;
+            max-width: 80%;
+            word-wrap: break-word;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .ai-message {
+            background: #eef2ff;
+            color: #333;
+            border-left: 4px solid #6366F1;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #6366F1;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            border-color: #8B5CF6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #06b6d4 0%, #0ea5e9 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+        }
+
+        .voice-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            justify-content: center;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 15px;
+        }
+
+        .voice-btn {
+            padding: 12px;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .control-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card h3 {
+            color: #6366F1;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .voice-status {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .understanding-check {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            border-radius: 15px;
+            padding: 20px;
+            color: white;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .understanding-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #6366F1;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .continuous-voice {
+            background: #f0f9ff;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            border: 2px dashed #0ea5e9;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .control-buttons,
+            .voice-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .voice-btn {
+                width: 45px;
+                height: 45px;
+            }
+
+            .subject-selector {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-chalkboard-teacher"></i> Interactive AI Tutor</h1>
+            <p>Personalized learning across all subjects with continuous voice interaction</p>
+        </div>
+
+        <div class="subject-selector">
+            <button class="subject-btn" onclick="selectSubject('science', this)">
+                <i class="fas fa-flask"></i> Science
+            </button>
+            <button class="subject-btn" onclick="selectSubject('math', this)">
+                <i class="fas fa-calculator"></i> Mathematics
+            </button>
+            <button class="subject-btn" onclick="selectSubject('social', this)">
+                <i class="fas fa-globe-americas"></i> Social Studies
+            </button>
+            <button class="subject-btn" onclick="selectSubject('programming', this)">
+                <i class="fas fa-code"></i> Programming
+            </button>
+            <button class="subject-btn" onclick="selectSubject('kannada', this)">
+                <i class="fas fa-language"></i> Kannada
+            </button>
+            <button class="subject-btn" onclick="selectSubject('english', this)">
+                <i class="fas fa-book"></i> English
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h3><i class="fas fa-robot"></i> Your Personal AI Tutor</h3>
+                    <p>Ask me anything about <span id="currentSubject">any subject</span>!</p>
+                </div>
+
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <strong>🤖 AI Tutor:</strong> Hello! I'm your personal tutor. Select a subject above or just ask
+                        me anything. I'm here to help you learn!
+                    </div>
+                </div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>AI is thinking...</p>
+                </div>
+
+                <div class="input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Ask me anything..."
+                        onkeypress="handleKeyPress(event)">
+                    <button class="btn btn-primary" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i> Send
+                    </button>
+                </div>
+
+                <div class="continuous-voice">
+                    <h3><i class="fas fa-microphone-alt"></i> Continuous Voice Mode</h3>
+                    <p>Have a natural conversation with your AI tutor</p>
+                    <button class="btn btn-info" onclick="toggleContinuousVoice()" id="continuousVoiceBtn">
+                        <i class="fas fa-microphone"></i> Start Continuous Voice
+                    </button>
+                </div>
+
+                <div class="voice-controls">
+                    <button class="btn btn-info voice-btn" onclick="startVoiceInput()" id="voiceInputBtn"
+                        title="Voice Input">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button class="btn btn-success voice-btn" onclick="speakLastMessage()" title="Play">
+                        <i class="fas fa-play" id="playIcon"></i>
+                    </button>
+                    <button class="btn btn-warning voice-btn" onclick="pauseSpeech()" title="Pause">
+                        <i class="fas fa-pause"></i>
+                    </button>
+                    <button class="btn btn-danger voice-btn" onclick="stopSpeech()" title="Stop">
+                        <i class="fas fa-stop"></i>
+                    </button>
+                    <button class="btn btn-primary voice-btn" onclick="skipBackward()" title="Back 10s">
+                        <i class="fas fa-backward-step"></i>
+                    </button>
+                    <button class="btn btn-primary voice-btn" onclick="skipForward()" title="Forward 10s">
+                        <i class="fas fa-forward-step"></i>
+                    </button>
+                </div>
+                <div class="voice-status" id="voiceStatus">Voice: Ready</div>
+
+                <div class="control-buttons">
+                    <button class="btn btn-success" onclick="generateImage()">
+                        <i class="fas fa-image"></i> Generate Diagram
+                    </button>
+                    <button class="btn btn-primary" onclick="downloadContent()">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearChat()">
+                        <i class="fas fa-trash"></i> Clear Chat
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="feature-card">
+                    <h3><i class="fas fa-lightbulb"></i> Learning Tips</h3>
+                    <ul style="padding-left: 20px; margin-top: 10px;">
+                        <li>Ask specific questions for detailed explanations</li>
+                        <li>Use voice mode for a more natural interaction</li>
+                        <li>Request diagrams for complex concepts</li>
+                        <li>Ask for examples to better understand topics</li>
+                    </ul>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-play-circle"></i> Learning Resources</h3>
+                    <div id="resourceLinks">
+                        <p>Subject-specific resources will appear here</p>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <h3><i class="fas fa-chart-line"></i> Progress</h3>
+                    <p>Questions asked: <span id="questionCount">0</span></p>
+                    <p>Subjects explored: <span id="subjectCount">0</span></p>
+                    <p>Time learning: <span id="learningTime">0 min</span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="understanding-check" id="understandingCheck" style="display: none;">
+            <h3><i class="fas fa-question-circle"></i> Did you understand the concept?</h3>
+            <div class="understanding-buttons">
+                <button class="btn btn-success" onclick="handleUnderstanding(true)">
+                    <i class="fas fa-thumbs-up"></i> Yes, I got it!
+                </button>
+                <button class="btn btn-secondary" onclick="handleUnderstanding(false)">
+                    <i class="fas fa-question"></i> Need more help
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentSubject = '';
+        let questionCount = 0;
+        let subjectCount = 0;
+        let learningStartTime = Date.now();
+        let lastAiMessage = '';
+        let conversationHistory = [];
+        let sessionId = 'tutor-session-' + Date.now();
+
+        // Speech synthesis variables
+        let speech = new SpeechSynthesisUtterance();
+        let speechPlaying = false;
+        let speechPaused = false;
+        let speechText = '';
+
+        // Voice recognition variables
+        let recognition = null;
+        let isListening = false;
+        let continuousVoiceMode = false;
+
+        // Subject information
+        const subjectInfo = {
+            science: {
+                name: "Science",
+                icon: "flask",
+                resources: ["Science explained", "Khan Academy Science", "Science experiments", "Science tutorials"]
+            },
+            math: {
+                name: "Mathematics",
+                icon: "calculator",
+                resources: ["Math explained", "Khan Academy Math", "Math problems", "Math tutorials"]
+            },
+            social: {
+                name: "Social Studies",
+                icon: "globe-americas",
+                resources: ["History explained", "Geography lessons", "Civics tutorials", "Social studies resources"]
+            },
+            programming: {
+                name: "Programming",
+                icon: "code",
+                resources: ["Programming tutorials", "Code examples", "Debugging help", "Programming concepts"]
+            },
+            kannada: {
+                name: "Kannada",
+                icon: "language",
+                resources: ["Kannada lessons", "Kannada grammar", "Kannada vocabulary", "Kannada speaking practice"]
+            },
+            english: {
+                name: "English",
+                icon: "book",
+                resources: ["English grammar", "Writing tips", "Reading comprehension", "Vocabulary building"]
+            }
+        };
+
+        // Initialize the tutor
+        function initTutor() {
+            // Set up speech synthesis
+            speech.rate = 0.9;
+            speech.pitch = 1;
+            speech.volume = 0.8;
+
+            // Set up speech event listeners
+            speech.onend = function () {
+                speechPlaying = false;
+                document.getElementById('voiceStatus').textContent = 'Voice: Finished';
+                document.getElementById('playIcon').className = 'fas fa-play';
+
+                // If in continuous mode, listen for next input
+                if (continuousVoiceMode) {
+                    setTimeout(() => startContinuousListening(), 1000);
+                }
+            };
+
+            speech.onpause = function () {
+                speechPaused = true;
+                document.getElementById('voiceStatus').textContent = 'Voice: Paused';
+            };
+
+            speech.onresume = function () {
+                speechPaused = false;
+                document.getElementById('voiceStatus').textContent = 'Voice: Playing';
+            };
+
+            speech.onstart = function () {
+                speechPlaying = true;
+                speechPaused = false;
+                document.getElementById('voiceStatus').textContent = 'Voice: Playing';
+                document.getElementById('playIcon').className = 'fas fa-pause';
+            };
+
+            // Start learning timer
+            setInterval(updateLearningTime, 60000);
+        }
+
+        // Update learning time
+        function updateLearningTime() {
+            const minutes = Math.floor((Date.now() - learningStartTime) / 60000);
+            document.getElementById('learningTime').textContent = `${minutes} min`;
+        }
+
+        // Select subject
+        function selectSubject(subject, buttonElement) {
+            currentSubject = subject;
+            document.querySelectorAll('.subject-btn').forEach(btn => btn.classList.remove('active'));
+            buttonElement.classList.add('active');
+
+            // Update UI
+            document.getElementById('currentSubject').textContent = subjectInfo[subject].name;
+
+            // Add welcome message
+            addMessage('user', `I want to learn about ${subjectInfo[subject].name}`);
+            askAI(`Hello! I want to learn about ${subjectInfo[subject].name}. Please give me an introduction and ask me what specific aspect I'd like to explore.`);
+
+            // Update counters
+            subjectCount++;
+            document.getElementById('subjectCount').textContent = subjectCount;
+            questionCount++;
+            document.getElementById('questionCount').textContent = questionCount;
+
+            // Update resources
+            updateResources(subject);
+        }
+
+        // Update learning resources
+        function updateResources(subject) {
+            const container = document.getElementById('resourceLinks');
+            container.innerHTML = '<h4>📚 Recommended Resources:</h4>';
+
+            subjectInfo[subject].resources.forEach((resource, index) => {
+                const link = document.createElement('a');
+                link.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(resource)}`;
+                link.target = '_blank';
+                link.className = 'youtube-link';
+                link.innerHTML = `<i class="fas fa-external-link-alt"></i> ${resource}`;
+                link.style.display = 'block';
+                link.style.margin = '8px 0';
+                link.style.color = '#6366F1';
+                container.appendChild(link);
+            });
+        }
+
+        // Handle key press in input
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        // Send message function
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (message === '') return;
+
+            addMessage('user', message);
+            input.value = '';
+
+            askAI(message);
+
+            questionCount++;
+            document.getElementById('questionCount').textContent = questionCount;
+        }
+
+        // Add message to chat
+        function addMessage(sender, content) {
+            const messagesContainer = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+
+            const prefix = sender === 'user' ? '👤 You:' : '🤖 AI Tutor:';
+
+            const prefixElement = document.createElement('strong');
+            prefixElement.textContent = prefix + ' ';
+            messageDiv.appendChild(prefixElement);
+
+            const contentElement = document.createElement('span');
+            contentElement.textContent = content;
+            messageDiv.appendChild(contentElement);
+
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            if (sender === 'ai') {
+                lastAiMessage = content;
+                showUnderstandingCheck();
+            }
+
+            // Store in conversation history
+            conversationHistory.push(`${sender.toUpperCase()}: ${content}`);
+        }
+
+        // Simulate AI response (in a real implementation, this would call an API)
+        function askAI(question) {
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+
+            // Simulate API delay
+            setTimeout(() => {
+                let response = '';
+
+                if (currentSubject) {
+                    response = `I'd be happy to help with ${subjectInfo[currentSubject].name}! Regarding "${question}", this is an important concept. `;
+
+                    switch (currentSubject) {
+                        case 'science':
+                            response += "In scientific terms, this relates to fundamental principles that govern our natural world. Would you like me to explain the specific mechanisms or provide examples?";
+                            break;
+                        case 'math':
+                            response += "This mathematical concept can be understood through formulas and practical applications. Shall I derive the formula or show you some example problems?";
+                            break;
+                        case 'social':
+                            response += "This topic has significant historical and cultural relevance. Would you prefer a historical overview or analysis of current implications?";
+                            break;
+                        case 'programming':
+                            response += "This programming concept is essential for building efficient applications. Should I explain the syntax or show you practical code examples?";
+                            break;
+                        case 'kannada':
+                            response += "ಈ ಕನ್ನಡ ವಿಷಯವು ಆಸಕ್ತಿದಾಯಕವಾಗಿದೆ. ನೀವು ವ್ಯಾಕರಣ ಅಥವಾ ಸಂಭಾಷಣೆ ಉದಾಹರಣೆಗಳನ್ನು ಬಯಸುವಿರಾ?";
+                            break;
+                        case 'english':
+                            response += "This aspect of English language learning is crucial for effective communication. Would you like grammar explanations or practical usage examples?";
+                            break;
+                        default:
+                            response += "This is an interesting topic across multiple disciplines. Would you like a general overview or focused explanation?";
+                    }
+                } else {
+                    response = `That's a great question! "${question}" can be approached from multiple perspectives. `;
+                    response += "Would you like me to provide a general explanation or focus on a specific subject area?";
+                }
+
+                addMessage('ai', response);
+                loading.style.display = 'none';
+
+                // Auto-speak in continuous mode
+                if (continuousVoiceMode) {
+                    setTimeout(() => speakLastMessage(), 500);
+                }
+            }, 1500);
+        }
+
+        // Voice functions
+        function speakLastMessage() {
+            if (speechPlaying && !speechPaused) {
+                pauseSpeech();
+                return;
+            }
+
+            if (speechPaused) {
+                window.speechSynthesis.resume();
+                document.getElementById('playIcon').className = 'fas fa-pause';
+                return;
+            }
+
+            if (!lastAiMessage) {
+                alert('Please ask a question first!');
+                return;
+            }
+
+            stopSpeech();
+
+            speechText = lastAiMessage.replace(/<[^>]*>/g, '');
+            speech.text = speechText;
+
+            window.speechSynthesis.speak(speech);
+            document.getElementById('playIcon').className = 'fas fa-pause';
+        }
+
+        function pauseSpeech() {
+            if (speechPlaying && !speechPaused) {
+                window.speechSynthesis.pause();
+                document.getElementById('playIcon').className = 'fas fa-play';
+            }
+        }
+
+        function stopSpeech() {
+            window.speechSynthesis.cancel();
+            speechPlaying = false;
+            speechPaused = false;
+            document.getElementById('voiceStatus').textContent = 'Voice: Stopped';
+            document.getElementById('playIcon').className = 'fas fa-play';
+        }
+
+        function skipForward() {
+            if (!speechPlaying) return;
+
+            pauseSpeech();
+            stopSpeech();
+
+            // Create new utterance from a later position (simplified)
+            const newSpeech = new SpeechSynthesisUtterance(speechText.substring(100));
+            Object.assign(newSpeech, {
+                rate: speech.rate,
+                pitch: speech.pitch,
+                volume: speech.volume
+            });
+
+            speech = newSpeech;
+            window.speechSynthesis.speak(speech);
+        }
+
+        function skipBackward() {
+            if (!speechPlaying) return;
+
+            pauseSpeech();
+            stopSpeech();
+
+            // Create new utterance from an earlier position (simplified)
+            const newSpeech = new SpeechSynthesisUtterance(speechText);
+            Object.assign(newSpeech, {
+                rate: speech.rate,
+                pitch: speech.pitch,
+                volume: speech.volume
+            });
+
+            speech = newSpeech;
+            window.speechSynthesis.speak(speech);
+        }
+
+        // Voice input functions
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert("Your browser doesn't support speech recognition. Please use Chrome or Edge.");
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onstart = function () {
+                isListening = true;
+                document.getElementById('voiceStatus').textContent = 'Voice: Listening...';
+                document.getElementById('voiceInputBtn').classList.add('btn-secondary');
+                document.getElementById('voiceInputBtn').classList.remove('btn-info');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chatInput').value = transcript;
+                document.getElementById('voiceStatus').textContent = 'Voice: Heard: ' + transcript;
+                isListening = false;
+                document.getElementById('voiceInputBtn').classList.remove('btn-secondary');
+                document.getElementById('voiceInputBtn').classList.add('btn-info');
+
+                // Auto-send in continuous mode
+                if (continuousVoiceMode) {
+                    setTimeout(() => {
+                        sendMessage();
+                    }, 500);
+                }
+            };
+
+            recognition.onerror = function (event) {
+                console.error('Speech recognition error', event.error);
+                document.getElementById('voiceStatus').textContent = 'Voice: Error - ' + event.error;
+                isListening = false;
+                document.getElementById('voiceInputBtn').classList.remove('btn-secondary');
+                document.getElementById('voiceInputBtn').classList.add('btn-info');
+            };
+
+            recognition.onend = function () {
+                isListening = false;
+                document.getElementById('voiceInputBtn').classList.remove('btn-secondary');
+                document.getElementById('voiceInputBtn').classList.add('btn-info');
+            };
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        // Continuous voice mode
+        function toggleContinuousVoice() {
+            continuousVoiceMode = !continuousVoiceMode;
+
+            const btn = document.getElementById('continuousVoiceBtn');
+            if (continuousVoiceMode) {
+                btn.innerHTML = '<i class="fas fa-microphone-slash"></i> Stop Continuous Voice';
+                btn.classList.remove('btn-info');
+                btn.classList.add('btn-danger');
+                document.getElementById('voiceStatus').textContent = 'Voice: Continuous Mode Active';
+                startContinuousListening();
+            } else {
+                btn.innerHTML = '<i class="fas fa-microphone"></i> Start Continuous Voice';
+                btn.classList.remove('btn-danger');
+                btn.classList.add('btn-info');
+                document.getElementById('voiceStatus').textContent = 'Voice: Ready';
+                if (recognition) {
+                    recognition.stop();
+                }
+            }
+        }
+
+        function startContinuousListening() {
+            if (!continuousVoiceMode) return;
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[event.results.length - 1][0].transcript;
+                document.getElementById('chatInput').value = transcript;
+                document.getElementById('voiceStatus').textContent = 'Voice: Heard: ' + transcript;
+
+                // Auto-send message
+                setTimeout(() => {
+                    sendMessage();
+                }, 500);
+            };
+
+            recognition.onerror = function (event) {
+                if (event.error === 'no-speech') {
+                    // Restart listening if no speech detected
+                    setTimeout(() => {
+                        if (continuousVoiceMode) {
+                            recognition.start();
+                        }
+                    }, 1000);
+                } else {
+                    console.error('Speech recognition error', event.error);
+                }
+            };
+
+            recognition.onend = function () {
+                if (continuousVoiceMode) {
+                    setTimeout(() => {
+                        recognition.start();
+                    }, 500);
+                }
+            };
+
+            recognition.start();
+        }
+
+        // Other functions
+        function showUnderstandingCheck() {
+            setTimeout(() => {
+                document.getElementById('understandingCheck').style.display = 'block';
+            }, 2000);
+        }
+
+        function handleUnderstanding(understood) {
+            const checkElement = document.getElementById('understandingCheck');
+            checkElement.style.display = 'none';
+
+            if (understood) {
+                addMessage('ai', '🎉 Excellent! You\'re mastering the concepts. What would you like to explore next?');
+            } else {
+                const simplifiedPrompt = `The student didn't understand the previous explanation. Please provide a simpler explanation with analogies and step-by-step breakdown.`;
+                askAI(simplifiedPrompt);
+            }
+        }
+
+        function generateImage() {
+            if (!lastAiMessage) {
+                alert('Please ask a question first!');
+                return;
+            }
+
+            addMessage('ai', '📊 I would generate a diagram here to help visualize the concept. In a full implementation, this would show an actual image.');
+        }
+
+        function downloadContent() {
+            if (conversationHistory.length === 0) {
+                alert('No conversation to download yet!');
+                return;
+            }
+
+            const content = `Learning Session - ${currentSubject ? subjectInfo[currentSubject].name : 'General'}\n` +
+                `Date: ${new Date().toLocaleDateString()}\n` +
+                `Questions Asked: ${questionCount}\n\n` +
+                `Conversation:\n` +
+                conversationHistory.join('\n\n') +
+                `\n\n--- End of Session ---\n` +
+                `Generated by AI Tutor`;
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tutor-session-${Date.now()}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the conversation?')) {
+                document.getElementById('chatMessages').innerHTML = '';
+                conversationHistory = [];
+                addMessage('ai', 'Hello! The conversation has been cleared. What would you like to learn about?');
+            }
+        }
+
+        // Initialize the tutor when page loads
+        document.addEventListener('DOMContentLoaded', initTutor);
+    </script>
+</body>
+
+</html>

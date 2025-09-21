@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LernifyAI Auth</title>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(270deg, #667eea, #764ba2, #6dd5ed, #ff758c);
+            background-size: 800% 800%;
+            animation: gradientMove 20s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            margin: 0;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%
+            }
+
+            50% {
+                background-position: 100% 50%
+            }
+
+            100% {
+                background-position: 0% 50%
+            }
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .25);
+        }
+
+        .app-title {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        
+        .btn-logout {
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+            margin-top: 20px;
+        }
+
+        .switch {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .switch a {
+            color: #667eea;
+            cursor: pointer;
+        }
+
+        .dashboard {
+            text-align: center;
+            display: none;
+        }
+
+        .learning-options {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .learning-card {
+            padding: 15px;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .learning-card.text {
+            background: linear-gradient(135deg, #56ccf2, #2f80ed);
+        }
+
+        .learning-card.video {
+            background: linear-gradient(135deg, #ff758c, #ff7eb3);
+        }
+
+        .learning-card.interactive {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+        }
+
+        @media(max-width:480px) {
+            .container {
+                padding: 20px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Login Form -->
+        <div id="loginForm">
+            <div class="app-title">Lernify AI</div>
+            <h2>Login</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="loginPassword" required>
+                <span class="password-toggle" onclick="togglePassword('loginPassword',this)">🙈</span>
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+            <div class="switch">No account? <a onclick="showSignup()">Sign Up</a></div>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signupForm" style="display:none;">
+            <div class="app-title">Lernify AI</div>
+            <h2>Sign Up</h2>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="signupEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="signupPassword" required>
+                <span class="password-toggle" onclick="togglePassword('signupPassword',this)">🙈</span>
+            </div>
+            <button class="btn" onclick="signup()">Sign Up</button>
+            <div class="switch">Have account? <a onclick="showLogin()">Login</a></div>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <div class="app-title">Lernify AI</div>
+            <h2>Welcome 🚀</h2>
+            <p id="userEmail"></p>
+            <h3>Select Learning Style</h3>
+            <div class="learning-options">
+                <a href="./textOnly/index.html" onclick="selectLearning('text')" class="learning-card text">📖 Text
+                    Learning <span style="color: gold; font-weight: bolder;">(57%)</span></a>
+                <a href="./videoOnly/index.html" onclick="selectLearning('video')" class="learning-card video">🎥 Video
+                    + Image <span style="color: gold; font-weight: bolder;">(83%)</span></a>
+                <a href="./integreted/index.html" onclick="selectLearning('interactive')"
+                    class="learning-card interactive">🧩 Interactive <span style="color: gold; font-weight: bolder;">(95% to 100%)</span></a>
+                <a href="tuter.html" onclick="selectLearning('text')" class="learning-card text">Hiring the Tutor(per Hr)</a>
+                <button class="btn btn-logout" onclick="logout()">Logout</button>
+            </div>
+            <script>
+                const firebaseConfig = {
+                    apiKey: "AIzaSyArlx9PNKIzJ9R8amoT1yaOlmICukSrj_8",
+                    authDomain: "lernifyai.firebaseapp.com",
+                    projectId: "lernifyai",
+                    storageBucket: "lernifyai.firebasestorage.app",
+                    messagingSenderId: "408472807491",
+                    appId: "1:408472807491:web:f67d7627cdf9b31fe60cf6",
+                    measurementId: "G-RLWVVLJJHB"
+                };
+                firebase.initializeApp(firebaseConfig);
+                const auth = firebase.auth();
+                const db = firebase.firestore();
+
+                // Toggle Forms
+                function showSignup() { loginForm.style.display = "none"; signupForm.style.display = "block"; }
+                function showLogin() { signupForm.style.display = "none"; loginForm.style.display = "block"; }
+                function togglePassword(id, el) { let i = document.getElementById(id); i.type = i.type === "password" ? "text" : "password"; el.textContent = i.type === "password" ? "🙈" : "😎"; }
+
+                // Auth Functions
+                async function signup() {
+                    const email = document.getElementById("signupEmail").value;
+                    const pass = document.getElementById("signupPassword").value;
+                    try {
+                        let userCred = await auth.createUserWithEmailAndPassword(email, pass);
+                        await db.collection("users").doc(userCred.user.uid).set({ email, learning: "" });
+                        alert("Signup successful!");
+                        showLogin();
+                    } catch (e) { alert(e.message); }
+                }
+
+                async function login() {
+                    const email = document.getElementById("loginEmail").value;
+                    const pass = document.getElementById("loginPassword").value;
+                    try {
+                        await auth.signInWithEmailAndPassword(email, pass);
+                    } catch (e) { alert(e.message); }
+                }
+
+                function logout() { auth.signOut(); }
+
+                // Watch auth state
+                auth.onAuthStateChanged(async (user) => {
+                    if (user) {
+                        document.getElementById("loginForm").style.display = "none";
+                        document.getElementById("signupForm").style.display = "none";
+                        document.getElementById("dashboard").style.display = "block";
+                        document.getElementById("userEmail").textContent = "Logged in as " + user.email;
+                        let doc = await db.collection("users").doc(user.uid).get();
+                        if (doc.exists && doc.data().learning) {
+                            redirectLearning(doc.data().learning);
+                        }
+                    } else {
+                        document.getElementById("dashboard").style.display = "none";
+                        document.getElementById("loginForm").style.display = "block";
+                    }
+                });
+
+                async function selectLearning(type) {
+                    const user = auth.currentUser;
+                    if (!user) return;
+                    await db.collection("users").doc(user.uid).update({ learning: type });
+                    redirectLearning(type);
+                }
+
+                function redirectLearning(type) {
+                    if (type === "text") window.location.href = "text_learn.html";
+                    if (type === "video") window.location.href = "video_learn.html";
+                    if (type === "interactive") window.location.href = "interactive.html";
+                }
+            </script>
+            <script>
+                let mediaRecorder;
+                let recordedChunks = [];
+
+                async function startParentsWatch() {
+                    const videoElement = document.getElementById("parentWatchVideo");
+                    const downloadLink = document.getElementById("downloadLink");
+
+                    try {
+                        // Ask for camera access
+                        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                        videoElement.srcObject = stream;
+                        videoElement.style.display = "block";
+
+                        // Setup recorder
+                        recordedChunks = [];
+                        mediaRecorder = new MediaRecorder(stream);
+
+                        mediaRecorder.ondataavailable = (event) => {
+                            if (event.data.size > 0) {
+                                recordedChunks.push(event.data);
+                            }
+                        };
+
+                        mediaRecorder.onstop = () => {
+                            const blob = new Blob(recordedChunks, { type: "video/mp4" });
+                            const url = URL.createObjectURL(blob);
+                            downloadLink.href = url;
+                            downloadLink.style.display = "block";
+                        };
+
+                        mediaRecorder.start();
+                        alert("🎥 Recording started! Click again to stop.");
+
+                        // Change button to stop
+                        const btn = document.querySelector("button[onclick='startParentsWatch()']");
+                        btn.textContent = "⏹ Stop Recording";
+                        btn.onclick = stopParentsWatch;
+
+                    } catch (err) {
+                        alert("Camera access denied: " + err.message);
+                    }
+                }
+
+                function stopParentsWatch() {
+                    mediaRecorder.stop();
+                    const btn = document.querySelector("button[onclick='stopParentsWatch()']");
+                    btn.textContent = "👀 Parent's Watch";
+                    btn.onclick = startParentsWatch;
+                }
+            </script>
+</body>
+
+</html>

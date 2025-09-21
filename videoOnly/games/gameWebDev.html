@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Dev Learning Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .game-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .game-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .flexbox-playground {
+            min-height: 300px;
+            background: linear-gradient(45deg, #ff9a9e, #fecfef);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flex-container {
+            display: flex;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .flex-item {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .flex-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.active {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            color: #333;
+        }
+
+        .dom-playground {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .color-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .color-box {
+            height: 100px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .color-box:hover {
+            transform: rotate(5deg) scale(1.05);
+        }
+
+        .animation-playground {
+            background: linear-gradient(45deg, #ffecd2, #fcb69f);
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 300px;
+        }
+
+        .animation-demo {
+            height: 200px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            position: relative;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .moving-element {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-top: 20px;
+            color: #ffd700;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .explanation {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0) translateX(-50%);
+            }
+
+            40% {
+                transform: translateY(-20px) translateX(-50%);
+            }
+
+            60% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes rainbow {
+            0% {
+                background: #ff0000;
+            }
+
+            16% {
+                background: #ff8000;
+            }
+
+            33% {
+                background: #ffff00;
+            }
+
+            50% {
+                background: #80ff00;
+            }
+
+            66% {
+                background: #0080ff;
+            }
+
+            83% {
+                background: #8000ff;
+            }
+
+            100% {
+                background: #ff0080;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Web Dev Learning Adventure</h1>
+            <p>Master CSS Flexbox, JavaScript DOM, and CSS Animations through interactive games!</p>
+        </div>
+
+        <!-- Flexbox Learning Game -->
+        <div class="game-section">
+            <h2 class="section-title">🎯 Level 1: CSS Flexbox Master</h2>
+            <div class="flexbox-playground">
+                <div class="flex-container" id="flexContainer">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                    <div class="flex-item">4</div>
+                </div>
+                <div class="controls">
+                    <!-- pass the button element (this) to the functions so animateButton can use it -->
+                    <button class="btn" onclick="changeFlexDirection('row', this)">Row</button>
+                    <button class="btn" onclick="changeFlexDirection('column', this)">Column</button>
+                    <button class="btn" onclick="changeJustifyContent('center', this)">Center</button>
+                    <button class="btn" onclick="changeJustifyContent('space-between', this)">Space Between</button>
+                    <button class="btn" onclick="changeJustifyContent('space-around', this)">Space Around</button>
+                    <button class="btn" onclick="changeAlignItems('flex-start', this)">Align Start</button>
+                    <button class="btn" onclick="changeAlignItems('center', this)">Align Center</button>
+                    <button class="btn" onclick="changeAlignItems('flex-end', this)">Align End</button>
+                </div>
+            </div>
+            <div class="explanation">
+                <strong>🎓 Learn Flexbox:</strong> Flexbox is a powerful layout method that makes it easy to align and
+                distribute space among items in a container. Try different combinations of flex-direction,
+                justify-content, and align-items to see how they work together!
+            </div>
+            <div class="score" id="flexScore">Flexbox Mastery: 0/3 properties tried</div>
+        </div>
+
+        <!-- DOM Manipulation Game -->
+        <div class="game-section">
+            <h2 class="section-title">🎮 Level 2: JavaScript DOM Wizard</h2>
+            <div class="dom-playground">
+                <p style="text-align: center; margin-bottom: 15px; color: #333; font-weight: bold;">Click the boxes to
+                    change their colors and text! Each click demonstrates DOM manipulation.</p>
+                <div class="color-boxes" id="colorBoxes">
+                    <div class="color-box" style="background: #ff6b6b;">Click me!</div>
+                    <div class="color-box" style="background: #4ecdc4;">Transform!</div>
+                    <div class="color-box" style="background: #45b7d1;">Change me!</div>
+                    <div class="color-box" style="background: #f9ca24;">Modify!</div>
+                    <div class="color-box" style="background: #f0932b;">Update!</div>
+                    <div class="color-box" style="background: #eb4d4b;">Alter!</div>
+                </div>
+                <div class="controls">
+                    <button class="btn" onclick="addNewBox()">Add New Box</button>
+                    <button class="btn" onclick="removeLastBox()">Remove Box</button>
+                    <button class="btn" onclick="resetBoxes()">Reset All</button>
+                </div>
+            </div>
+            <div class="explanation">
+                <strong>🎓 Learn DOM Manipulation:</strong> The DOM (Document Object Model) lets JavaScript interact
+                with HTML elements. You can change colors, text, create new elements, or remove them - all dynamically!
+                This is how web pages become interactive.
+            </div>
+            <div class="score" id="domScore">DOM Actions Performed: 0</div>
+        </div>
+
+        <!-- CSS Animation Game -->
+        <div class="game-section">
+            <h2 class="section-title">✨ Level 3: CSS Animation Maestro</h2>
+            <div class="animation-playground">
+                <div class="animation-demo">
+                    <div class="moving-element" id="animatedElement">🎭</div>
+                </div>
+                <div class="controls">
+                    <button class="btn" onclick="animateMove()">Move Right</button>
+                    <button class="btn" onclick="animateBounce()">Bounce</button>
+                    <button class="btn" onclick="animateSpin()">Spin</button>
+                    <button class="btn" onclick="animatePulse()">Pulse</button>
+                    <button class="btn" onclick="animateRainbow()">Rainbow</button>
+                    <button class="btn" onclick="resetAnimation()">Reset</button>
+                </div>
+            </div>
+            <div class="explanation">
+                <strong>🎓 Learn CSS Animations:</strong> CSS animations bring your web pages to life! You can move
+                elements, change colors, rotate, scale, and create complex sequences. Animations make websites more
+                engaging and provide better user feedback.
+            </div>
+            <div class="score" id="animationScore">Animations Triggered: 0</div>
+        </div>
+    </div>
+
+    <script>
+        // Game state tracking
+        let flexPropertiesTried = new Set();
+        let domActionsCount = 0;
+        let animationsTriggered = 0;
+
+        // Flexbox Game Functions
+        function changeFlexDirection(direction, button) {
+            const container = document.getElementById('flexContainer');
+            container.style.flexDirection = direction;
+            flexPropertiesTried.add('flex-direction');
+            updateFlexScore();
+            animateButton(button);
+        }
+
+        function changeJustifyContent(value, button) {
+            const container = document.getElementById('flexContainer');
+            container.style.justifyContent = value;
+            flexPropertiesTried.add('justify-content');
+            updateFlexScore();
+            animateButton(button);
+        }
+
+        function changeAlignItems(value, button) {
+            const container = document.getElementById('flexContainer');
+            container.style.alignItems = value;
+            flexPropertiesTried.add('align-items');
+            updateFlexScore();
+            animateButton(button);
+        }
+
+        function updateFlexScore() {
+            document.getElementById('flexScore').textContent = `Flexbox Mastery: ${flexPropertiesTried.size}/3 main properties explored`;
+        }
+
+        function animateButton(button) {
+            if (!button) return; // guard if no element passed
+            button.classList.add('active');
+            setTimeout(() => button.classList.remove('active'), 300);
+        }
+
+        // DOM Manipulation Game Functions
+        const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#f0932b', '#eb4d4b', '#6c5ce7', '#a29bfe', '#fd79a8', '#fdcb6e'];
+        const texts = ['Awesome!', 'Cool!', 'Amazing!', 'Fantastic!', 'Brilliant!', 'Superb!', 'Excellent!', 'Outstanding!', 'Wonderful!', 'Perfect!'];
+
+        function setupColorBoxes() {
+            const boxes = document.querySelectorAll('.color-box');
+            boxes.forEach((box, index) => {
+                box.addEventListener('click', function () {
+                    const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                    const randomText = texts[Math.floor(Math.random() * texts.length)];
+
+                    this.style.background = randomColor;
+                    this.textContent = randomText;
+                    this.style.transform = 'scale(1.1)';
+
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+
+                    domActionsCount++;
+                    updateDOMScore();
+                });
+            });
+        }
+
+        function addNewBox() {
+            const container = document.getElementById('colorBoxes');
+            const newBox = document.createElement('div');
+            newBox.className = 'color-box';
+            newBox.style.background = colors[Math.floor(Math.random() * colors.length)];
+            newBox.textContent = 'New Box!';
+            newBox.style.transform = 'scale(0)';
+
+            newBox.addEventListener('click', function () {
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                const randomText = texts[Math.floor(Math.random() * texts.length)];
+                this.style.background = randomColor;
+                this.textContent = randomText;
+                domActionsCount++;
+                updateDOMScore();
+            });
+
+            container.appendChild(newBox);
+            setTimeout(() => newBox.style.transform = 'scale(1)', 100);
+            domActionsCount++;
+            updateDOMScore();
+        }
+
+        function removeLastBox() {
+            const container = document.getElementById('colorBoxes');
+            const boxes = container.querySelectorAll('.color-box');
+            if (boxes.length > 1) {
+                const lastBox = boxes[boxes.length - 1];
+                lastBox.style.transform = 'scale(0)';
+                setTimeout(() => container.removeChild(lastBox), 300);
+                domActionsCount++;
+                updateDOMScore();
+            }
+        }
+
+        function resetBoxes() {
+            const boxes = document.querySelectorAll('.color-box');
+            boxes.forEach((box, index) => {
+                setTimeout(() => {
+                    box.style.background = colors[index % colors.length];
+                    box.textContent = ['Click me!', 'Transform!', 'Change me!', 'Modify!', 'Update!', 'Alter!'][index] || 'Box!';
+                    box.style.transform = 'scale(1.1)';
+                    setTimeout(() => box.style.transform = 'scale(1)', 200);
+                }, index * 100);
+            });
+            domActionsCount++;
+            updateDOMScore();
+        }
+
+        function updateDOMScore() {
+            document.getElementById('domScore').textContent = `DOM Actions Performed: ${domActionsCount}`;
+        }
+
+        // Animation Game Functions
+        function animateMove() {
+            const element = document.getElementById('animatedElement');
+            // toggle between a percent position and the original 20px
+            element.style.left = (element.style.left === '80%') ? '20px' : '80%';
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function animateBounce() {
+            const element = document.getElementById('animatedElement');
+            element.style.animation = 'bounce 1s ease-in-out';
+            setTimeout(() => element.style.animation = '', 1000);
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function animateSpin() {
+            const element = document.getElementById('animatedElement');
+            element.style.animation = 'spin 1s linear';
+            setTimeout(() => element.style.animation = '', 1000);
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function animatePulse() {
+            const element = document.getElementById('animatedElement');
+            element.style.animation = 'pulse 1s ease-in-out infinite';
+            setTimeout(() => element.style.animation = '', 3000);
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function animateRainbow() {
+            const element = document.getElementById('animatedElement');
+            element.style.animation = 'rainbow 2s linear infinite';
+            setTimeout(() => element.style.animation = '', 4000);
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function resetAnimation() {
+            const element = document.getElementById('animatedElement');
+            element.style.animation = '';
+            element.style.left = '20px';
+            animationsTriggered++;
+            updateAnimationScore();
+        }
+
+        function updateAnimationScore() {
+            document.getElementById('animationScore').textContent = `Animations Triggered: ${animationsTriggered}`;
+        }
+
+        // Initialize the game
+        document.addEventListener('DOMContentLoaded', function () {
+            setupColorBoxes();
+            updateFlexScore();
+            updateDOMScore();
+            updateAnimationScore();
+        });
+    </script>
+</body>
+
+</html>

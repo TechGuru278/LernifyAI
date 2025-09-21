@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnify AI - Interactive Learning Platform</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <h1 class="logo">🧠 Learnify AI</h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-section="lessons">Lessons</button>
+                <a href="./games/Gameindex.html"><button class="nav-btn" data-section="games">Games</button></a>
+                <button class="nav-btn" data-section="quizzes">Quizzes</button>
+                <button class="nav-btn" data-section="chatbot">AI Chat</button>
+                <button class="nav-btn" data-section="progress">Progress</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <!-- Lessons Section -->
+            <section id="lessons" class="section active">
+                <div class="lesson-selector">
+                    <h2>Choose a Topic</h2>
+                    <a href="https://www.iitg.ac.in/physics/fac/saurabh/ph101/Lecture3.pdf"><div class="topic-grid">
+                        <button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">⚽</div>
+                            <h3>Physics</h3>
+                            <p>Newton's 3rd Law</p>
+                        </button></a>
+                        <a href="https://unacademy.com/content/wp-content/uploads/sites/2/2022/10/Photosynthesis-in-Higher-Plants.pdf"><button class="topic-card" data-topic="photosynthesis">
+                            <div class="topic-icon">🌱</div>
+                            <h3>Biology</h3>
+                            <p>How Plants Make Food(Photosynthesis)</p>
+                        </button></a>
+                        <a href="http://www.amathsdictionaryforkids.com/MathsChartsPDFs/Fractions.pdf"><button class="topic-card" data-topic="fractions">
+                            <div class="topic-icon">🔢</div>
+                            <h3>Math</h3>
+                            <p>Fractions</p>
+                        </button></a>
+                                                
+                        <a href="https://www.scribd.com/document/440365909/Python-W3-School"><button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">🐍</div>
+                            <h3>Python</h3>
+                            <p>simple coding</p>
+                        </button></a>              
+                        <a href="https://www.slideshare.net/slideshow/java-notespdf-259708081/259708081"><button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">♨️</div>
+                            <h3>Java</h3>
+                            <p>Oops Coding</p>
+                        </button></a>
+                        <a href="https://mrcet.com/downloads/digital_notes/IT/WEB%20APPLICATION%20DEVELOPMENT.pdf"><button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">🌐</div>
+                            <h3>WebDev</h3>
+                            <p>Popular Skill</p>
+                        </button></a>
+                        <a href="https://www.scribd.com/document/747579224/10th-English-Medium-Social-Science-Notes-2024-25"><button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">👥</div>
+                            <h3>Social Science</h3>
+                            <p>Be Social to all </p>
+                        </button></a>
+                        <a href="https://utvc.ac.ke/storage/app/media/E%20LIBRARY/introduction-to-communication-skills-revised-jan-2017.pdf"><button class="topic-card" data-topic="newtons-third-law">
+                            <div class="topic-icon">🗣</div>
+                            <h3>Communication skill</h3>
+                            <p>English, Hindi, Kannada </p>
+                        </button></a>
+                    </div>
+                </div>
+                <div class="lesson-content" id="lesson-content" style="display: none;">
+                    <button class="back-btn" id="back-to-topics">← Back to Topics</button>
+                    <div class="lesson-header">
+                        <h2 id="lesson-title"></h2>
+                        <div class="lesson-actions">
+                            <button class="action-btn" id="speak-lesson">🔊 Listen</button>
+                            <button class="action-btn" id="show-diagram">📊 Diagram</button>
+                            <button class="action-btn" id="play-game">🎮 Play Game</button>
+                        </div>
+                    </div>
+
+                    <div class="lesson-objectives">
+                        <h3>Learning Objectives</h3>
+                        <ul id="objectives-list"></ul>
+                    </div>
+
+                    <div class="lesson-explanation">
+                        <h3>Explanation</h3>
+                        <div id="explanation-content"></div>
+                    </div>
+
+                    <div class="lesson-examples">
+                        <h3>Examples</h3>
+                        <div id="examples-content"></div>
+                    </div>
+
+                    <div class="visual-diagram" id="diagram-section" style="display: none;">
+                        <h3>Visual Diagram</h3>
+                        <canvas id="diagram-canvas" width="600" height="400"></canvas>
+                        <p id="diagram-description"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Games Section -->
+            <section id="games" class="section">
+                <h2>Interactive Games</h2>
+                <div class="game-container">
+                    <div class="game-header">
+                        <h3 id="game-title">Physics Playground</h3>
+                        <div class="game-controls">
+                            <button id="start-game" class="game-btn">Start Game</button>
+                            <button id="reset-game" class="game-btn">Reset</button>
+                        </div>
+                    </div>
+                    <canvas id="game-canvas" width="800" height="600"></canvas>
+                    <div class="game-instructions" id="game-instructions">
+                        <p>Click and drag to apply forces. Observe the action-reaction pairs!</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quizzes Section -->
+            <section id="quizzes" class="section">
+                <h2>Test Your Knowledge</h2>
+                <div class="quiz-container" id="quiz-container">
+                    <div class="quiz-header">
+                        <h3 id="quiz-title">Quiz: Newton's 3rd Law</h3>
+                        <div class="quiz-progress">
+                            Question <span id="current-question">1</span> of <span id="total-questions">5</span>
+                        </div>
+                    </div>
+                    
+                    <div class="question-container">
+                        <div class="question" id="question-text">
+                            Loading question...
+                        </div>
+                        
+                        <div class="answers" id="answers-container">
+                            <!-- Dynamic answer options -->
+                        </div>
+                        
+                        <div class="quiz-actions">
+                            <button id="submit-answer" class="quiz-btn" disabled>Submit Answer</button>
+                            <button id="next-question" class="quiz-btn" style="display: none;">Next Question</button>
+                        </div>
+                    </div>
+                    
+                    <div class="quiz-result" id="quiz-result" style="display: none;">
+                        <h3>Quiz Complete!</h3>
+                        <p>Your Score: <span id="final-score"></span>%</p>
+                        <button id="retake-quiz" class="quiz-btn">Retake Quiz</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section id="progress" class="section">
+                <h2>Your Learning Progress</h2>
+                <div class="progress-stats">
+                    <div class="stat-card">
+                        <h3>Topics Completed</h3>
+                        <div class="stat-number" id="completed-topics">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Games Played</h3>
+                        <div class="stat-number" id="games-played">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Quiz Average</h3>
+                        <div class="stat-number" id="quiz-average">0%</div>
+                    </div>
+                </div>
+                
+                <div class="progress-topics">
+                    <h3>Topic Progress</h3>
+                    <div class="topic-progress" id="topic-progress">
+                        <!-- Dynamic progress bars -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Chatbot Section -->
+            <section id="chatbot" class="section">
+                <div class="chatbot-header">
+                    <h2>🤖 AI Learning Assistant</h2>
+                    <div class="chatbot-controls">
+                        <button id="reset-chat" class="chat-control-btn">🔄 Reset</button>
+                        <button id="pause-tts" class="chat-control-btn">⏸️ Pause</button>
+                        <button id="stop-tts" class="chat-control-btn">🛑 Stop</button>
+                    </div>
+                </div>
+
+                <div class="chat-container" id="chat-container">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot-message">
+                            <div class="message-content">
+                                <span class="message-icon">🤖</span>
+                                <div class="message-text">
+                                    <p>Hi! I'm your AI learning assistant. You can:</p>
+                                    <ul>
+                                        <li>🎤 Ask me questions using voice input</li>
+                                        <li>💬 Type your questions</li>
+                                        <li>🖼️ Ask me to generate images</li>
+                                        <li>🔊 I'll read my responses aloud</li>
+                                    </ul>
+                                    <p>How can I help you learn today?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-container">
+                        <div class="input-group">
+                            <textarea 
+                                id="chat-input" 
+                                placeholder="Type your message or question..."
+                                rows="2"
+                            ></textarea>
+                            <div class="input-buttons">
+                                <button id="voice-input-btn" class="input-btn voice-btn" title="Voice Input">
+                                    🎤
+                                </button>
+                                <button id="image-gen-btn" class="input-btn image-btn" title="Generate Image">
+                                    🖼️
+                                </button>
+                                <button id="send-btn" class="input-btn send-btn" title="Send Message">
+                                    ➤
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="voice-status" id="voice-status" style="display: none;">
+                            <div class="voice-indicator">
+                                <span class="pulse"></span>
+                                <span>Listening...</span>
+                            </div>
+                        </div>
+
+                        <div class="image-prompt-container" id="image-prompt-container" style="display: none;">
+                            <div class="image-prompt">
+                                <input 
+                                    type="text" 
+                                    id="image-prompt-input" 
+                                    placeholder="Describe the image you want to generate..."
+                                />
+                                <div class="image-actions">
+                                    <button id="generate-image-btn" class="image-action-btn">Generate</button>
+                                    <button id="cancel-image-btn" class="image-action-btn cancel">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-status" id="chat-status">
+                    <div class="status-indicator" id="status-indicator">
+                        <span class="status-text">Ready</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Audio element for TTS -->
+    <audio id="tts-audio" style="display: none;"></audio>
+
+    <script src="data.js"></script>
+    <script src="games.js"></script>
+    <script src="quiz.js"></script>
+    <script src="gemini-api.js"></script>
+    <script src="chatbot.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

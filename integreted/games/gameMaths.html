@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Adventure - Interactive Learning Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .floating-math {
+            position: absolute;
+            font-size: 2em;
+            opacity: 0.3;
+            animation: floatMath 8s ease-in-out infinite;
+            pointer-events: none;
+            color: #FFD700;
+        }
+
+        @keyframes floatMath {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.3; }
+            25% { transform: translateY(-20px) rotate(5deg); opacity: 0.6; }
+            50% { transform: translateY(-10px) rotate(-3deg); opacity: 0.4; }
+            75% { transform: translateY(-15px) rotate(3deg); opacity: 0.5; }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header::before {
+            content: '🧮';
+            position: absolute;
+            left: 10%;
+            top: 0;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .header::after {
+            content: '📐';
+            position: absolute;
+            right: 10%;
+            top: 0;
+            font-size: 3em;
+            animation: float 3s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #FFD700, #FF6B35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.95;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .progress-container {
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FF6B35, #E056FD);
+            width: 0%;
+            transition: width 0.8s ease;
+            border-radius: 6px;
+            box-shadow: 0 2px 10px rgba(255, 215, 0, 0.6);
+        }
+
+        .subject-navigation {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .subject-btn {
+            padding: 20px 40px;
+            background: linear-gradient(45deg, #4ECDC4, #44A08D);
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subject-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .subject-btn:hover::before {
+            left: 100%;
+        }
+
+        .subject-btn:hover {
+            background: linear-gradient(45deg, #6A5ACD, #9370DB);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .subject-btn.active {
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            border-color: #FFD700;
+            transform: scale(1.1);
+        }
+
+        .subject-btn.completed {
+            background: linear-gradient(45deg, #32CD32, #228B22);
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(50, 205, 50, 0.6);
+        }
+
+        .game-area {
+            background: linear-gradient(145deg, rgba(255,255,255,0.15), rgba(255,255,255,0.05));
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .subject-section {
+            display: none;
+        }
+
+        .subject-section.active {
+            display: block;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .subject-title {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            background: linear-gradient(45deg, #FFD700, #FF6B35);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            border-radius: 15px;
+            padding: 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s ease;
+        }
+
+        .game-card:hover::before {
+            transform: scale(1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+            border-color: #FFD700;
+        }
+
+        .game-card.completed {
+            background: linear-gradient(135deg, rgba(50,205,50,0.3), rgba(34,139,34,0.2));
+            border-color: #32CD32;
+            box-shadow: 0 5px 20px rgba(50, 205, 50, 0.4);
+        }
+
+        .game-card h3 {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #FFD700;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .game-card p {
+            font-size: 1.1em;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .game-icon {
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        canvas {
+            border: 3px solid rgba(255,255,255,0.4);
+            border-radius: 15px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.9), rgba(255,255,255,0.8));
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 25px 0;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.4);
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 107, 53, 0.5);
+        }
+
+        .control-btn:active {
+            transform: translateY(-2px) scale(1.02);
+        }
+
+        .control-btn.success {
+            background: linear-gradient(45deg, #32CD32, #66BB6A);
+            box-shadow: 0 5px 15px rgba(50, 205, 50, 0.4);
+        }
+
+        .info-panel {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 25px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .score-card h3 {
+            color: #FFD700;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+
+        .score-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .completion-message {
+            background: linear-gradient(45deg, #32CD32, #66BB6A);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 25px 0;
+            display: none;
+            animation: celebrate 0.6s ease-in-out;
+            box-shadow: 0 10px 30px rgba(50, 205, 50, 0.4);
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(0.8) rotate(-5deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .final-celebration {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(50, 205, 50, 0.95), rgba(34, 139, 34, 0.95));
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: confetti 1s ease-in-out;
+        }
+
+        @keyframes confetti {
+            0% { 
+                background: linear-gradient(45deg, rgba(50, 205, 50, 0), rgba(34, 139, 34, 0));
+                transform: scale(0);
+            }
+            100% { 
+                background: linear-gradient(45deg, rgba(50, 205, 50, 0.95), rgba(34, 139, 34, 0.95));
+                transform: scale(1);
+            }
+        }
+
+        .celebration-content {
+            text-align: center;
+            background: white;
+            color: #333;
+            padding: 50px;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+            max-width: 600px;
+            margin: 20px;
+        }
+
+        .celebration-content h2 {
+            font-size: 3.5em;
+            margin-bottom: 20px;
+            color: #32CD32;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .fraction-visual {
+            display: inline-block;
+            vertical-align: middle;
+            margin: 5px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .fraction-display {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .fraction-bar {
+            width: 200px;
+            height: 30px;
+            border: 2px solid #333;
+            display: inline-block;
+            margin: 5px;
+            position: relative;
+            background: rgba(255,255,255,0.9);
+        }
+
+        .fraction-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #FF6B35, #F7931E);
+            transition: width 0.5s ease;
+        }
+
+        .particles {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50%;
+            animation: particle 3s linear infinite;
+        }
+
+        @keyframes particle {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+            
+            .subject-navigation {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .subject-btn {
+                width: 90%;
+                max-width: 350px;
+            }
+            
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            canvas {
+                width: 100%;
+                max-width: 500px;
+                height: auto;
+            }
+
+            .controls {
+                gap: 15px;
+            }
+
+            .control-btn {
+                padding: 12px 25px;
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating mathematical symbols -->
+    <div class="floating-math" style="top: 10%; left: 5%; animation-delay: 0s;">∑</div>
+    <div class="floating-math" style="top: 20%; right: 10%; animation-delay: 1s;">∏</div>
+    <div class="floating-math" style="top: 60%; left: 8%; animation-delay: 2s;">∫</div>
+    <div class="floating-math" style="top: 70%; right: 5%; animation-delay: 3s;">√</div>
+    <div class="floating-math" style="top: 40%; left: 90%; animation-delay: 4s;">∞</div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Math Adventure</h1>
+            <p>Master Numbers, Fractions & Problem Solving</p>
+        </div>
+
+        <div class="progress-container">
+            <h3>Learning Progress</h3>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">0/10 Games Completed</p>
+        </div>
+
+        <div class="subject-navigation">
+            <button class="subject-btn active" onclick="showSubject('fractions')">
+                🍕 Fractions<br><small>Parts & Wholes</small>
+            </button>
+            <button class="subject-btn" onclick="showSubject('arithmetic')">
+                ➕ Arithmetic<br><small>Basic Operations</small>
+            </button>
+            <button class="subject-btn" onclick="showSubject('geometry')">
+                📐 Geometry<br><small>Shapes & Space</small>
+            </button>
+            <button class="subject-btn" onclick="showSubject('patterns')">
+                🔢 Patterns<br><small>Numbers & Logic</small>
+            </button>
+        </div>
+
+        <div class="game-area">
+            <!-- Fractions Section -->
+            <div class="subject-section active" id="fractions">
+                <h2 class="subject-title">Fractions & Parts</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('visual-fractions')">
+                        <div class="game-icon">🍰</div>
+                        <h3>Visual Fractions</h3>
+                        <p>Understand fractions with pizza slices, cake pieces, and visual representations</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('fraction-arithmetic')">
+                        <div class="game-icon">➕</div>
+                        <h3>Fraction Math</h3>
+                        <p>Add, subtract, multiply, and divide fractions step by step</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('comparing-fractions')">
+                        <div class="game-icon">⚖️</div>
+                        <h3>Compare Fractions</h3>
+                        <p>Determine which fractions are larger, smaller, or equal</p>
+                    </div>
+                </div>
+
+                <!-- Game Canvas and Controls -->
+                <div id="fractionsGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="fractionsCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="fractionsBtn1" onclick="fractionsAction1()">Action 1</button>
+                        <button class="control-btn" id="fractionsBtn2" onclick="fractionsAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetFractionsGame()">Reset</button>
+                        <button class="control-btn" onclick="backToFractionsMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="fractionsScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="fractionsLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="fractionsTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="fractionsInfo">Select a fraction game to start learning!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="fractionsCompletion">
+                        <h3>🎉 Excellent! You've mastered this fraction concept!</h3>
+                        <p>Your understanding of fractions is growing stronger!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Arithmetic Section -->
+            <div class="subject-section" id="arithmetic">
+                <h2 class="subject-title">Basic Arithmetic</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('addition-subtraction')">
+                        <div class="game-icon">➕➖</div>
+                        <h3>Addition & Subtraction</h3>
+                        <p>Practice adding and subtracting numbers with visual aids</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('multiplication-division')">
+                        <div class="game-icon">✖️➗</div>
+                        <h3>Multiplication & Division</h3>
+                        <p>Master times tables and division through interactive exercises</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('word-problems')">
+                        <div class="game-icon">📚</div>
+                        <h3>Word Problems</h3>
+                        <p>Solve real-world math problems with step-by-step guidance</p>
+                    </div>
+                </div>
+
+                <div id="arithmeticGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="arithmeticCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="arithmeticBtn1" onclick="arithmeticAction1()">Action 1</button>
+                        <button class="control-btn" id="arithmeticBtn2" onclick="arithmeticAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetArithmeticGame()">Reset</button>
+                        <button class="control-btn" onclick="backToArithmeticMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="arithmeticScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="arithmeticLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="arithmeticTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="arithmeticInfo">Select an arithmetic game to start practicing!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="arithmeticCompletion">
+                        <h3>🎉 Amazing! You've conquered this arithmetic challenge!</h3>
+                        <p>Your math skills are getting stronger every day!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geometry Section -->
+            <div class="subject-section" id="geometry">
+                <h2 class="subject-title">Geometry & Shapes</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('shape-recognition')">
+                        <div class="game-icon">🔺</div>
+                        <h3>Shape Recognition</h3>
+                        <p>Identify and learn properties of circles, triangles, squares, and more</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('area-perimeter')">
+                        <div class="game-icon">📏</div>
+                        <h3>Area & Perimeter</h3>
+                        <p>Calculate the area and perimeter of different shapes</p>
+                    </div>
+                </div>
+
+                <div id="geometryGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="geometryCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="geometryBtn1" onclick="geometryAction1()">Action 1</button>
+                        <button class="control-btn" id="geometryBtn2" onclick="geometryAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetGeometryGame()">Reset</button>
+                        <button class="control-btn" onclick="backToGeometryMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="geometryScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="geometryLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="geometryTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="geometryInfo">Select a geometry game to start exploring shapes!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="geometryCompletion">
+                        <h3>🎉 Fantastic! You've mastered this geometry concept!</h3>
+                        <p>Your spatial thinking skills are improving!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patterns Section -->
+            <div class="subject-section" id="patterns">
+                <h2 class="subject-title">Patterns & Logic</h2>
+                
+                <div class="games-grid">
+                    <div class="game-card" onclick="startGame('number-patterns')">
+                        <div class="game-icon">🔢</div>
+                        <h3>Number Patterns</h3>
+                        <p>Discover sequences, skip counting, and number relationships</p>
+                    </div>
+                    
+                    <div class="game-card" onclick="startGame('logic-puzzles')">
+                        <div class="game-icon">🧩</div>
+                        <h3>Logic Puzzles</h3>
+                        <p>Solve mathematical puzzles using reasoning and problem-solving skills</p>
+                    </div>
+                </div>
+
+                <div id="patternsGameArea" style="display: none;">
+                    <div class="canvas-container">
+                        <canvas id="patternsCanvas" width="700" height="400"></canvas>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" id="patternsBtn1" onclick="patternsAction1()">Action 1</button>
+                        <button class="control-btn" id="patternsBtn2" onclick="patternsAction2()">Action 2</button>
+                        <button class="control-btn" onclick="resetPatternsGame()">Reset</button>
+                        <button class="control-btn" onclick="backToPatternsMenu()">Back to Menu</button>
+                    </div>
+                    
+                    <div class="info-panel">
+                        <div class="score-display">
+                            <div class="score-card">
+                                <h3>Score</h3>
+                                <div class="value" id="patternsScore">0</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Level</h3>
+                                <div class="value" id="patternsLevel">1</div>
+                            </div>
+                            <div class="score-card">
+                                <h3>Time</h3>
+                                <div class="value" id="patternsTime">0:00</div>
+                            </div>
+                        </div>
+                        <p id="patternsInfo">Select a patterns game to start thinking logically!</p>
+                    </div>
+                    
+                    <div class="completion-message" id="patternsCompletion">
+                        <h3>🎉 Outstanding! You've solved this logical challenge!</h3>
+                        <p>Your pattern recognition skills are excellent!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="final-celebration" id="finalCelebration">
+        <div class="celebration-content">
+            <h2>🎓 Math Master! 🎓</h2>
+            <h3>You've completed all math adventures!</h3>
+            <p>Your mathematical skills in fractions, arithmetic, geometry, and patterns are now excellent! You're ready to tackle even more advanced math concepts!</p>
+            <button class="control-btn" onclick="hideFinalCelebration()">Continue Learning</button>
+        </div>
+    </div>
+
+    <script>
+        // Audio Context for sound effects
+        let audioContext;
+        let completedGames = new Set();
+        let currentGame = '';
+        let currentSubject = 'fractions';
+        let gameScore = 0;
+        let gameLevel = 1;
+        let gameTime = 0;
+        let gameTimer = null;
+
+        // Game data for mathematics
+        const mathGameData = {
+            fractions: {
+                'visual-fractions': {
+                    name: 'Visual Fractions',
+                    fractions: [
+                        {numerator: 1, denominator: 2, visual: 'half'},
+                        {numerator: 1, denominator: 4, visual: 'quarter'},
+                        {numerator: 3, denominator: 4, visual: 'three-quarters'},
+                        {numerator: 1, denominator: 3, visual: 'third'},
+                        {numerator: 2, denominator: 3, visual: 'two-thirds'}
+                    ],
+                    colors: ['#FF6B35', '#F7931E', '#4ECDC4', '#45B7D1', '#96CEB4']
+                },
+                'fraction-arithmetic': {
+                    name: 'Fraction Math',
+                    operations: [
+                        {type: 'add', f1: {n: 1, d: 4}, f2: {n: 1, d: 4}, answer: {n: 1, d: 2}},
+                        {type: 'subtract', f1: {n: 3, d: 4}, f2: {n: 1, d: 4}, answer: {n: 1, d: 2}},
+                        {type: 'multiply', f1: {n: 1, d: 2}, f2: {n: 1, d: 3}, answer: {n: 1, d: 6}},
+                        {type: 'divide', f1: {n: 1, d: 2}, f2: {n: 1, d: 4}, answer: {n: 2, d: 1}}
+                    ]
+                },
+                'comparing-fractions': {
+                    name: 'Compare Fractions',
+                    comparisons: [
+                        {f1: {n: 1, d: 2}, f2: {n: 1, d: 4}, result: '>'},
+                        {f1: {n: 2, d: 6}, f2: {n: 1, d: 3}, result: '='},
+                        {f1: {n: 3, d: 8}, f2: {n: 1, d: 2}, result: '<'},
+                        {f1: {n: 2, d: 3}, f2: {n: 3, d: 4}, result: '<'}
+                    ]
+                }
+            },
+            arithmetic: {
+                'addition-subtraction': {
+                    name: 'Addition & Subtraction',
+                    problems: [
+                        {type: 'add', a: 15, b: 23, answer: 38},
+                        {type: 'subtract', a: 45, b: 17, answer: 28},
+                        {type: 'add', a: 156, b: 74, answer: 230},
+                        {type: 'subtract', a: 200, b: 87, answer: 113}
+                    ]
+                },
+                'multiplication-division': {
+                    name: 'Multiplication & Division',
+                    problems: [
+                        {type: 'multiply', a: 7, b: 8, answer: 56},
+                        {type: 'divide', a: 72, b: 9, answer: 8},
+                        {type: 'multiply', a: 12, b: 15, answer: 180},
+                        {type: 'divide', a: 144, b: 12, answer: 12}
+                    ]
+                },
+                'word-problems': {
+                    name: 'Word Problems',
+                    problems: [
+                        {
+                            text: "Sarah has 24 stickers. She gives away 8 stickers to her friends. How many stickers does she have left?",
+                            operation: 'subtract',
+                            numbers: [24, 8],
+                            answer: 16
+                        },
+                        {
+                            text: "A box contains 6 rows of cookies with 8 cookies in each row. How many cookies are in the box?",
+                            operation: 'multiply',
+                            numbers: [6, 8],
+                            answer: 48
+                        }
+                    ]
+                }
+            },
+            geometry: {
+                'shape-recognition': {
+                    name: 'Shape Recognition',
+                    shapes: [
+                        {name: 'Circle', sides: 0, color: '#FF6B35'},
+                        {name: 'Triangle', sides: 3, color: '#4ECDC4'},
+                        {name: 'Square', sides: 4, color: '#F7931E'},
+                        {name: 'Pentagon', sides: 5, color: '#96CEB4'},
+                        {name: 'Hexagon', sides: 6, color: '#DDA0DD'}
+                    ]
+                },
+                'area-perimeter': {
+                    name: 'Area & Perimeter',
+                    shapes: [
+                        {type: 'rectangle', width: 6, height: 4, area: 24, perimeter: 20},
+                        {type: 'square', side: 5, area: 25, perimeter: 20},
+                        {type: 'triangle', base: 8, height: 6, area: 24, perimeter: 24}
+                    ]
+                }
+            },
+            patterns: {
+                'number-patterns': {
+                    name: 'Number Patterns',
+                    sequences: [
+                        {pattern: [2, 4, 6, 8, '?'], answer: 10, rule: 'add 2'},
+                        {pattern: [5, 10, 15, 20, '?'], answer: 25, rule: 'add 5'},
+                        {pattern: [1, 4, 7, 10, '?'], answer: 13, rule: 'add 3'},
+                        {pattern: [100, 90, 80, 70, '?'], answer: 60, rule: 'subtract 10'}
+                    ]
+                },
+                'logic-puzzles': {
+                    name: 'Logic Puzzles',
+                    puzzles: [
+                        {
+                            question: "If 2 cats catch 2 mice in 2 minutes, how many cats are needed to catch 6 mice in 6 minutes?",
+                            answer: 2,
+                            explanation: "Each cat catches 1 mouse every 2 minutes, so in 6 minutes each cat catches 3 mice."
+                        },
+                        {
+                            question: "What comes next: 1, 1, 2, 3, 5, 8, ?",
+                            answer: 13,
+                            explanation: "This is the Fibonacci sequence - each number is the sum of the two previous numbers."
+                        }
+                    ]
+                }
+            }
+        };
+
+        // Current game state
+        let currentProblem = 0;
+        let draggedNumber = null;
+        let currentQuestion = null;
+
+        // Initialize audio
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Play clap sound
+        function playClap() {
+            initAudio();
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(1200, audioContext.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(200, audioContext.currentTime + 0.15);
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.25);
+        }
+
+        // Play success sound
+        function playSuccess() {
+            initAudio();
+            
+            // Success melody
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+            let time = audioContext.currentTime;
+            
+            notes.forEach((freq, index) => {
+                const osc = audioContext.createOscillator();
+                const gain = audioContext.createGain();
+                
+                osc.connect(gain);
+                gain.connect(audioContext.destination);
+                
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(0.2, time);
+                gain.gain.exponentialRampToValueAtTime(0.01, time + 0.3);
+                
+                osc.start(time);
+                osc.stop(time + 0.3);
+                
+                time += 0.15;
+            });
+        }
+
+        // Navigation functions
+        function showSubject(subject) {
+            document.querySelectorAll('.subject-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.getElementById(subject).classList.add('active');
+            
+            const buttons = document.querySelectorAll('.subject-btn');
+            const subjects = ['fractions', 'arithmetic', 'geometry', 'patterns'];
+            const index = subjects.indexOf(subject);
+            if (index !== -1) {
+                buttons[index].classList.add('active');
+            }
+            
+            currentSubject = subject;
+            hideGameAreas();
+        }
+
+        function hideGameAreas() {
+            ['fractions', 'arithmetic', 'geometry', 'patterns'].forEach(subject => {
+                const gameArea = document.getElementById(subject + 'GameArea');
+                if (gameArea) gameArea.style.display = 'none';
+            });
+        }
+
+        function startGame(gameId) {
+            currentGame = gameId;
+            gameScore = 0;
+            gameLevel = 1;
+            currentProblem = 0;
+            
+            hideGameAreas();
+            
+            const gameArea = document.getElementById(currentSubject + 'GameArea');
+            if (gameArea) {
+                gameArea.style.display = 'block';
+                initMathGame(gameId);
+                setupCanvasEvents(document.getElementById(currentSubject + 'Canvas'));
+            }
+            
+            startGameTimer();
+        }
+
+        function startGameTimer() {
+            gameTime = 0;
+            if (gameTimer) clearInterval(gameTimer);
+            
+            gameTimer = setInterval(() => {
+                gameTime++;
+                const minutes = Math.floor(gameTime / 60);
+                const seconds = gameTime % 60;
+                const timeStr = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                const timeElement = document.getElementById(currentSubject + 'Time');
+                if (timeElement) timeElement.textContent = timeStr;
+            }, 1000);
+        }
+
+        function stopGameTimer() {
+            if (gameTimer) {
+                clearInterval(gameTimer);
+                gameTimer = null;
+            }
+        }
+
+        // Game initialization
+        function initMathGame(gameId) {
+            const canvas = document.getElementById(currentSubject + 'Canvas');
+            const ctx = canvas.getContext('2d');
+            const data = mathGameData[currentSubject][gameId];
+            
+            gameScore = 0;
+            gameLevel = 1;
+            
+            updateScore();
+            updateLevel();
+            updateInfo(`Playing: ${data.name}`);
+            
+            // Set button labels and draw initial game state
+            setupGameControls(gameId);
+            drawMathGame(ctx, gameId, data);
+        }
+
+        function setupGameControls(gameId) {
+            const btn1 = document.getElementById(currentSubject + 'Btn1');
+            const btn2 = document.getElementById(currentSubject + 'Btn2');
+            
+            switch(gameId) {
+                case 'visual-fractions':
+                    btn1.textContent = 'Show Fraction';
+                    btn2.textContent = 'Next Fraction';
+                    break;
+                case 'fraction-arithmetic':
+                    btn1.textContent = 'Check Answer';
+                    btn2.textContent = 'Next Problem';
+                    break;
+                case 'comparing-fractions':
+                    btn1.textContent = 'Compare';
+                    btn2.textContent = 'Next Pair';
+                    break;
+                case 'addition-subtraction':
+                    btn1.textContent = 'Check Answer';
+                    btn2.textContent = 'Next Problem';
+                    break;
+                case 'multiplication-division':
+                    btn1.textContent = 'Check Answer';
+                    btn2.textContent = 'Next Problem';
+                    break;
+                case 'word-problems':
+                    btn1.textContent = 'Solve Problem';
+                    btn2.textContent = 'Next Word Problem';
+                    break;
+                case 'shape-recognition':
+                    btn1.textContent = 'Identify Shape';
+                    btn2.textContent = 'Next Shape';
+                    break;
+                case 'area-perimeter':
+                    btn1.textContent = 'Calculate';
+                    btn2.textContent = 'Next Shape';
+                    break;
+                case 'number-patterns':
+                    btn1.textContent = 'Find Pattern';
+                    btn2.textContent = 'Next Sequence';
+                    break;
+                case 'logic-puzzles':
+                    btn1.textContent = 'Solve Puzzle';
+                    btn2.textContent = 'Next Puzzle';
+                    break;
+            }
+        }
+
+        // Drawing functions
+        function drawMathGame(ctx, gameId, data) {
+            ctx.clearRect(0, 0, 700, 400);
+            ctx.fillStyle = '#333';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            
+            switch(gameId) {
+                case 'visual-fractions':
+                    drawVisualFractions(ctx, data);
+                    break;
+                case 'fraction-arithmetic':
+                    drawFractionArithmetic(ctx, data);
+                    break;
+                case 'comparing-fractions':
+                    drawComparingFractions(ctx, data);
+                    break;
+                case 'addition-subtraction':
+                    drawArithmeticProblem(ctx, data);
+                    break;
+                case 'multiplication-division':
+                    drawArithmeticProblem(ctx, data);
+                    break;
+                case 'word-problems':
+                    drawWordProblem(ctx, data);
+                    break;
+                case 'shape-recognition':
+                    drawShapeRecognition(ctx, data);
+                    break;
+                case 'area-perimeter':
+                    drawAreaPerimeter(ctx, data);
+                    break;
+                case 'number-patterns':
+                    drawNumberPatterns(ctx, data);
+                    break;
+                case 'logic-puzzles':
+                    drawLogicPuzzles(ctx, data);
+                    break;
+            }
+        }
+
+        function drawVisualFractions(ctx, data) {
+            if (currentProblem >= data.fractions.length) {
+                currentProblem = 0;
+            }
+            
+            const fraction = data.fractions[currentProblem];
+            const x = 350;
+            const y = 200;
+            const radius = 80;
+            
+            // Draw circle divided into parts
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, 2 * Math.PI);
+            ctx.stroke();
+            
+            // Draw fraction parts
+            const anglePerPart = (2 * Math.PI) / fraction.denominator;
+            for (let i = 0; i < fraction.denominator; i++) {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x + Math.cos(i * anglePerPart) * radius, y + Math.sin(i * anglePerPart) * radius);
+                ctx.stroke();
+                
+                // Fill the parts that represent the numerator
+                if (i < fraction.numerator) {
+                    ctx.fillStyle = data.colors[currentProblem];
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.arc(x, y, radius, i * anglePerPart, (i + 1) * anglePerPart);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+            
+            // Display fraction
+            ctx.fillStyle = '#333';
+            ctx.font = '36px Arial';
+            ctx.fillText(`${fraction.numerator}`, x, y - 120);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x - 30, y - 100);
+            ctx.lineTo(x + 30, y - 100);
+            ctx.stroke();
+            ctx.fillText(`${fraction.denominator}`, x, y - 80);
+        }
+
+        function drawFractionArithmetic(ctx, data) {
+            if (currentProblem >= data.operations.length) {
+                currentProblem = 0;
+            }
+            
+            const operation = data.operations[currentProblem];
+            const symbols = {add: '+', subtract: '-', multiply: '×', divide: '÷'};
+            
+            ctx.font = '32px Arial';
+            ctx.fillStyle = '#333';
+            
+            // Draw the fraction equation
+            const y = 200;
+            
+            // First fraction
+            ctx.fillText(`${operation.f1.n}`, 150, y - 20);
+            ctx.beginPath();
+            ctx.moveTo(120, y);
+            ctx.lineTo(180, y);
+            ctx.stroke();
+            ctx.fillText(`${operation.f1.d}`, 150, y + 40);
+            
+            // Operation symbol
+            ctx.fillText(symbols[operation.type], 250, y + 10);
+            
+            // Second fraction
+            ctx.fillText(`${operation.f2.n}`, 350, y - 20);
+            ctx.beginPath();
+            ctx.moveTo(320, y);
+            ctx.lineTo(380, y);
+            ctx.stroke();
+            ctx.fillText(`${operation.f2.d}`, 350, y + 40);
+            
+            // Equals sign
+            ctx.fillText('=', 450, y + 10);
+            
+            // Answer (initially hidden)
+            ctx.fillText('?', 550, y + 10);
+        }
+
+        function drawComparingFractions(ctx, data) {
+            if (currentProblem >= data.comparisons.length) {
+                currentProblem = 0;
+            }
+            
+            const comparison = data.comparisons[currentProblem];
+            
+            ctx.font = '36px Arial';
+            ctx.fillStyle = '#333';
+            
+            const y = 200;
+            
+            // First fraction
+            ctx.fillText(`${comparison.f1.n}`, 200, y - 20);
+            ctx.beginPath();
+            ctx.moveTo(170, y);
+            ctx.lineTo(230, y);
+            ctx.stroke();
+            ctx.fillText(`${comparison.f1.d}`, 200, y + 40);
+            
+            // Comparison symbol (initially hidden)
+            ctx.fillText('?', 350, y + 10);
+            
+            // Second fraction
+            ctx.fillText(`${comparison.f2.n}`, 500, y - 20);
+            ctx.beginPath();
+            ctx.moveTo(470, y);
+            ctx.lineTo(530, y);
+            ctx.stroke();
+            ctx.fillText(`${comparison.f2.d}`, 500, y + 40);
+        }
+
+        function drawArithmeticProblem(ctx, data) {
+            if (currentProblem >= data.problems.length) {
+                currentProblem = 0;
+            }
+            
+            const problem = data.problems[currentProblem];
+            const symbols = {add: '+', subtract: '-', multiply: '×', divide: '÷'};
+            
+            ctx.font = '48px Arial';
+            ctx.fillStyle = '#333';
+            
+            const y = 200;
+            ctx.fillText(`${problem.a} ${symbols[problem.type]} ${problem.b} = ?`, 350, y);
+        }
+
+        function drawWordProblem(ctx, data) {
+            if (currentProblem >= data.problems.length) {
+                currentProblem = 0;
+            }
+            
+            const problem = data.problems[currentProblem];
+            
+            ctx.font = '18px Arial';
+            ctx.fillStyle = '#333';
+            ctx.textAlign = 'left';
+            
+            // Wrap text
+            const words = problem.text.split(' ');
+            let line = '';
+            let y = 150;
+            
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + ' ';
+                const metrics = ctx.measureText(testLine);
+                const testWidth = metrics.width;
+                
+                if (testWidth > 600 && i > 0) {
+                    ctx.fillText(line, 50, y);
+                    line = words[i] + ' ';
+                    y += 30;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, 50, y);
+            
+            ctx.textAlign = 'center';
+            ctx.font = '24px Arial';
+            ctx.fillText('Answer: ?', 350, y + 60);
+        }
+
+        function drawShapeRecognition(ctx, data) {
+            if (currentProblem >= data.shapes.length) {
+                currentProblem = 0;
+            }
+            
+            const shape = data.shapes[currentProblem];
+            const x = 350;
+            const y = 200;
+            const size = 60;
+            
+            ctx.fillStyle = shape.color;
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            
+            if (shape.name === 'Circle') {
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // Draw regular polygon
+                drawRegularPolygon(ctx, x, y, size, shape.sides);
+            }
+            
+            ctx.fillStyle = '#333';
+            ctx.font = '24px Arial';
+            ctx.fillText('What shape is this?', x, y + 120);
+        }
+
+        function drawRegularPolygon(ctx, x, y, radius, sides) {
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const angle = (i * 2 * Math.PI) / sides - Math.PI / 2;
+                const px = x + radius * Math.cos(angle);
+                const py = y + radius * Math.sin(angle);
+                if (i === 0) {
+                    ctx.moveTo(px, py);
+                } else {
+                    ctx.lineTo(px, py);
+                }
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function drawAreaPerimeter(ctx, data) {
+            if (currentProblem >= data.shapes.length) {
+                currentProblem = 0;
+            }
+            
+            const shape = data.shapes[currentProblem];
+            const x = 350;
+            const y = 200;
+            
+            ctx.fillStyle = '#4ECDC4';
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            
+            if (shape.type === 'rectangle') {
+                const width = shape.width * 20;
+                const height = shape.height * 20;
+                ctx.fillRect(x - width/2, y - height/2, width, height);
+                ctx.strokeRect(x - width/2, y - height/2, width, height);
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '18px Arial';
+                ctx.fillText(`Width: ${shape.width}`, x, y - height/2 - 20);
+                ctx.fillText(`Height: ${shape.height}`, x, y + height/2 + 30);
+            } else if (shape.type === 'square') {
+                const size = shape.side * 20;
+                ctx.fillRect(x - size/2, y - size/2, size, size);
+                ctx.strokeRect(x - size/2, y - size/2, size, size);
+                
+                ctx.fillStyle = '#333';
+                ctx.font = '18px Arial';
+                ctx.fillText(`Side: ${shape.side}`, x, y + size/2 + 30);
+            }
+            
+            ctx.fillStyle = '#333';
+            ctx.font = '20px Arial';
+            ctx.fillText('Calculate Area and Perimeter', x, y + 120);
+        }
+
+        function drawNumberPatterns(ctx, data) {
+            if (currentProblem >= data.sequences.length) {
+                currentProblem = 0;
+            }
+            
+            const sequence = data.sequences[currentProblem];
+            
+            ctx.font = '36px Arial';
+            ctx.fillStyle = '#333';
+            
+            const y = 200;
+            const startX = 100;
+            
+            sequence.pattern.forEach((num, index) => {
+                const x = startX + index * 100;
+                if (num === '?') {
+                    ctx.fillStyle = '#FF6B35';
+                    ctx.fillText('?', x, y);
+                    ctx.fillStyle = '#333';
+                } else {
+                    ctx.fillText(num.toString(), x, y);
+                }
+                
+                if (index < sequence.pattern.length - 1) {
+                    ctx.fillText(',', x + 30, y);
+                }
+            });
+            
+            ctx.font = '20px Arial';
+            ctx.fillText('What number comes next?', 350, y + 60);
+        }
+
+        function drawLogicPuzzles(ctx, data) {
+            if (currentProblem >= data.puzzles.length) {
+                currentProblem = 0;
+            }
+            
+            const puzzle = data.puzzles[currentProblem];
+            
+            ctx.font = '16px Arial';
+            ctx.fillStyle = '#333';
+            ctx.textAlign = 'left';
+            
+            // Wrap text
+            const words = puzzle.question.split(' ');
+            let line = '';
+            let y = 120;
+            
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + ' ';
+                const metrics = ctx.measureText(testLine);
+                const testWidth = metrics.width;
+                
+                if (testWidth > 600 && i > 0) {
+                    ctx.fillText(line, 50, y);
+                    line = words[i] + ' ';
+                    y += 25;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, 50, y);
+            
+            ctx.textAlign = 'center';
+            ctx.font = '24px Arial';
+            ctx.fillText('Think carefully and solve!', 350, y + 80);
+        }
+
+        // Canvas event handling
+        function setupCanvasEvents(canvas) {
+            canvas.addEventListener('click', handleCanvasClick);
+        }
+
+        function handleCanvasClick(e) {
+            const rect = e.target.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Handle different game interactions
+            handleGameClick(x, y);
+        }
+
+        function handleGameClick(x, y) {
+            // Simple click interaction - advance to next problem
+            gameScore += 10;
+            playClap();
+            updateScore();
+            
+            if (gameScore >= 50) {
+                completeGame();
+            }
+        }
+
+        // Game action functions
+        function fractionsAction1() {
+            processGameAction();
+        }
+
+        function fractionsAction2() {
+            nextProblem();
+        }
+
+        function arithmeticAction1() {
+            processGameAction();
+        }
+
+        function arithmeticAction2() {
+            nextProblem();
+        }
+
+        function geometryAction1() {
+            processGameAction();
+        }
+
+        function geometryAction2() {
+            nextProblem();
+        }
+
+        function patternsAction1() {
+            processGameAction();
+        }
+
+        function patternsAction2() {
+            nextProblem();
+        }
+
+        function processGameAction() {
+            gameScore += 15;
+            playClap();
+            updateScore();
+            
+            if (gameScore >= 60) {
+                completeGame();
+            }
+        }
+
+        function nextProblem() {
+            currentProblem++;
+            gameLevel++;
+            updateLevel();
+            
+            if (currentGame) {
+                const data = mathGameData[currentSubject][currentGame];
+                const ctx = document.getElementById(currentSubject + 'Canvas').getContext('2d');
+                drawMathGame(ctx, currentGame, data);
+            }
+            
+            gameScore += 5;
+            playClap();
+            updateScore();
+            
+            if (gameScore >= 60) {
+                completeGame();
+            }
+        }
+
+        // Helper functions
+        function updateScore() {
+            const scoreElement = document.getElementById(currentSubject + 'Score');
+            if (scoreElement) scoreElement.textContent = gameScore;
+        }
+
+        function updateLevel() {
+            const levelElement = document.getElementById(currentSubject + 'Level');
+            if (levelElement) levelElement.textContent = gameLevel;
+        }
+
+        function updateInfo(message) {
+            const infoElement = document.getElementById(currentSubject + 'Info');
+            if (infoElement) infoElement.textContent = message;
+        }
+
+        function completeGame() {
+            if (!completedGames.has(currentGame)) {
+                completedGames.add(currentGame);
+                playSuccess();
+                
+                // Mark game card as completed
+                const gameCards = document.querySelectorAll('.game-card');
+                gameCards.forEach(card => {
+                    if (card.onclick && card.onclick.toString().includes(currentGame)) {
+                        card.classList.add('completed');
+                    }
+                });
+                
+                // Show completion message
+                const completionId = currentSubject + 'Completion';
+                const completionMsg = document.getElementById(completionId);
+                if (completionMsg) {
+                    completionMsg.style.display = 'block';
+                    setTimeout(() => {
+                        completionMsg.style.display = 'none';
+                    }, 4000);
+                }
+                
+                // Update progress
+                updateProgress();
+                createParticles();
+            }
+            
+            stopGameTimer();
+        }
+
+        function updateProgress() {
+            const progress = (completedGames.size / 10) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${completedGames.size}/10 Games Completed`;
+            
+            // Update subject buttons
+            const subjectGames = {
+                fractions: ['visual-fractions', 'fraction-arithmetic', 'comparing-fractions'],
+                arithmetic: ['addition-subtraction', 'multiplication-division', 'word-problems'],
+                geometry: ['shape-recognition', 'area-perimeter'],
+                patterns: ['number-patterns', 'logic-puzzles']
+            };
+            
+            Object.keys(subjectGames).forEach((subject, index) => {
+                const isCompleted = subjectGames[subject].every(game => completedGames.has(game));
+                if (isCompleted) {
+                    document.querySelectorAll('.subject-btn')[index].classList.add('completed');
+                }
+            });
+            
+            if (completedGames.size === 10) {
+                setTimeout(() => {
+                    document.getElementById('finalCelebration').style.display = 'flex';
+                    playSuccess();
+                }, 1500);
+            }
+        }
+
+        function createParticles() {
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'particles';
+                    particle.style.left = Math.random() * 100 + '%';
+                    particle.style.background = ['#FFD700', '#FF6B35', '#4ECDC4', '#F7931E'][Math.floor(Math.random() * 4)];
+                    document.body.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        particle.remove();
+                    }, 3000);
+                }, i * 100);
+            }
+        }
+
+        // Reset functions
+        function resetFractionsGame() {
+            resetCurrentGame();
+        }
+
+        function resetArithmeticGame() {
+            resetCurrentGame();
+        }
+
+        function resetGeometryGame() {
+            resetCurrentGame();
+        }
+
+        function resetPatternsGame() {
+            resetCurrentGame();
+        }
+
+        function resetCurrentGame() {
+            if (currentGame) {
+                gameScore = 0;
+                gameLevel = 1;
+                currentProblem = 0;
+                updateScore();
+                updateLevel();
+                
+                const data = mathGameData[currentSubject][currentGame];
+                const ctx = document.getElementById(currentSubject + 'Canvas').getContext('2d');
+                drawMathGame(ctx, currentGame, data);
+            }
+        }
+
+        // Back to menu functions
+        function backToFractionsMenu() {
+            backToMenu();
+        }
+
+        function backToArithmeticMenu() {
+            backToMenu();
+        }
+
+        function backToGeometryMenu() {
+            backToMenu();
+        }
+
+        function backToPatternsMenu() {
+            backToMenu();
+        }
+
+        function backToMenu() {
+            hideGameAreas();
+            stopGameTimer();
+        }
+
+        function hideFinalCelebration() {
+            document.getElementById('finalCelebration').style.display = 'none';
+        }
+
+        // Initialize the game on page load
+        window.onload = function() {
+            document.body.addEventListener('click', initAudio, { once: true });
+            updateProgress();
+        };
+
+        // Handle window resize for responsive canvas
+        window.addEventListener('resize', function() {
+            const canvases = document.querySelectorAll('canvas');
+            canvases.forEach(canvas => {
+                if (window.innerWidth <= 768) {
+                    canvas.style.width = '100%';
+                    canvas.style.maxWidth = '500px';
+                    canvas.style.height = 'auto';
+                } else {
+                    canvas.style.width = '700px';
+                    canvas.style.height = '400px';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

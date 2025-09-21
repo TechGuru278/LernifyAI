@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Social Science Path Game with Voice</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: sans-serif;
+            background: #87ceeb;
+            transition: background 1s;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 10px;
+            color: #333;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px #ffd700;
+            }
+
+            to {
+                text-shadow: 0 0 25px #ff5722;
+            }
+        }
+
+        #game {
+            width: 100%;
+            height: 420px;
+            position: relative;
+            overflow: hidden;
+            background: #c8e6c9;
+            border-top: 5px solid #4caf50;
+        }
+
+        .land {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 120px;
+            background: #4caf50;
+        }
+
+        .character {
+            position: absolute;
+            bottom: 120px;
+            left: 40px;
+            font-size: 60px;
+            transition: left 1s;
+        }
+
+        .stage {
+            position: absolute;
+            bottom: 140px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 90px;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .questionBox {
+            text-align: center;
+            margin: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .choice {
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 16px;
+            background: #2196f3;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            font-weight: bold;
+        }
+
+        .choice:hover {
+            transform: scale(1.1);
+            background: #1976d2;
+        }
+
+        #msg {
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: yellow;
+            animation: fall 3s linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(400px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>🌍 Social Science Path Game 🏛️</h1>
+    <div id="game">
+        <div class="land"></div>
+        <div id="character" class="character">🧑</div>
+        <!-- Monuments / Stages -->
+        <div id="stage1" class="stage">🌾</div>
+        <div id="stage2" class="stage">🏰</div>
+        <div id="stage3" class="stage">✊</div>
+        <div id="stage4" class="stage">🇮🇳</div>
+    </div>
+
+    <div id="questionBox" class="questionBox"></div>
+    <div id="choicesBox" style="text-align:center;"></div>
+    <p id="msg">Click the correct choice to move forward!</p>
+
+    <script>
+        const msg = document.getElementById("msg");
+        const character = document.getElementById("character");
+        const questionBox = document.getElementById("questionBox");
+        const choicesBox = document.getElementById("choicesBox");
+
+        let step = 0;
+
+        // Questions
+        const stages = [
+            {
+                q: "What started early civilizations?",
+                options: ["Farming", "Mobile", "Rocket"],
+                correct: "Farming",
+                id: "stage1",
+                bg: "linear-gradient(#a1c4fd,#c2e9fb)"
+            },
+            {
+                q: "Which monument is in India?",
+                options: ["Taj Mahal", "Eiffel Tower", "Pyramid"],
+                correct: "Taj Mahal",
+                id: "stage2",
+                bg: "linear-gradient(#ffecd2,#fcb69f)"
+            },
+            {
+                q: "Who led India’s freedom movement?",
+                options: ["Akbar", "Gandhi", "Lincoln"],
+                correct: "Gandhi",
+                id: "stage3",
+                bg: "linear-gradient(#d4fc79,#96e6a1)"
+            },
+            {
+                q: "What is at the center of the Indian flag?",
+                options: ["Ashoka Chakra", "Maple Leaf", "Dragon"],
+                correct: "Ashoka Chakra",
+                id: "stage4",
+                bg: "linear-gradient(#ff9a9e,#fecfef)"
+            }
+        ];
+
+        // Speak text using browser TTS
+        function speak(text) {
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "en-US";
+            window.speechSynthesis.speak(utter);
+        }
+
+        function spawnChoices(step) {
+            let current = stages[step];
+            questionBox.textContent = current.q;
+            choicesBox.innerHTML = "";
+            speak(current.q); // speak the question
+
+            current.options.forEach(word => {
+                let el = document.createElement("div");
+                el.className = "choice";
+                el.textContent = word;
+                el.addEventListener("click", (event) => checkChoice(word, event));
+                choicesBox.appendChild(el);
+            });
+        }
+
+        function checkChoice(selected, event) {
+            let current = stages[step];
+            if (selected === current.correct) {
+                document.body.style.background = current.bg;
+                document.getElementById(current.id).style.opacity = 1;
+                msg.textContent = "✔ Correct! Civilization advanced: " + selected;
+                msg.style.color = "green";
+                speak("You are right!");
+
+                // move character forward
+                character.style.left = (100 + step * 150) + "px";
+
+                step++;
+                if (step < stages.length) {
+                    setTimeout(() => { spawnChoices(step); }, 1200);
+                } else {
+                    msg.textContent = "🎉 You built a Civilization! Modern India reached!";
+                    speak("Congratulations! You built a civilization. Modern India reached!");
+                    launchConfetti();
+                    questionBox.textContent = "";
+                    choicesBox.innerHTML = "";
+                }
+            } else {
+                msg.textContent = "❌ Wrong choice (" + selected + ") – try again!";
+                msg.style.color = "red";
+                speak("You are wrong!");
+                // shake wrong choice
+                event.target.style.transform = "translateX(-10px)";
+                setTimeout(() => event.target.style.transform = "translateX(0)", 300);
+            }
+        }
+
+        function launchConfetti() {
+            for (let i = 0; i < 30; i++) {
+                let c = document.createElement("div");
+                c.className = "confetti";
+                c.style.left = Math.random() * window.innerWidth + "px";
+                c.style.top = "0px";
+                c.style.background = `hsl(${Math.random() * 360},100%,50%)`;
+                c.style.animationDuration = 2 + Math.random() * 2 + "s";
+                document.body.appendChild(c);
+                setTimeout(() => c.remove(), 4000);
+            }
+        }
+
+        // start game
+        spawnChoices(step);
+    </script>
+</body>
+
+</html>
